@@ -136,7 +136,7 @@ Eliminar los datos persistidos (borra recetas y usuarios) para que Flyway recree
 
 ## Alternativa con compose
 
-Este repositorio incluye `compose.yaml` con `frontend`, `postgres`, `backend`, `prometheus` y `grafana`. Cuando Podman tenga un proveedor de compose disponible, puedes levantar todo así:
+Este repositorio incluye `compose.yaml` con `frontend`, `postgres`, `backend`, `backup`, `prometheus` y `grafana`. Las copias de seguridad se explican en el `README.md`. Cuando Podman tenga un proveedor de compose disponible, puedes levantar todo así:
 
 ```bash
 /Users/jaquero/Documents/Applications/homebrew/bin/podman compose up --build

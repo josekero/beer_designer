@@ -62,6 +62,35 @@ services:
       retries: 12
       start_period: 30s
 
+  backup:
+    image: docker.io/library/postgres:16-alpine
+    container_name: beer-designer-backup
+    restart: unless-stopped
+    entrypoint: ["sh", "/opt/backup.sh"]
+    command: ["run"]
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      PGHOST: postgres
+      PGDATABASE: beerdb
+      PGUSER: beeruser
+      PGPASSWORD: ${POSTGRES_PASSWORD:-beerpass}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_KEEP_MONTHS: ${BACKUP_KEEP_MONTHS:-12}
+    volumes:
+      - ./docker/backup/backup.sh:/opt/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - recipe_images:/data/recipe-images
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -maxdepth 1 -name 'beer-designer-*.tar.gz' -mmin -$$((BACKUP_EVERY_HOURS * 60 + 120)) | grep -q ."]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 1m
+
   prometheus:
     image: docker.io/prom/prometheus:v3.13.0
     container_name: beer-designer-prometheus

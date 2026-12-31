@@ -180,6 +180,26 @@ oficial se crea una receta nueva e independiente en la cuenta del usuario. El pa
 publicar baselines y revisar usuarios, última actividad, recetas, elaboraciones e ingredientes. Grafana también
 queda reservado exclusivamente a cuentas con rol `ADMIN`, tanto en la interfaz como en el proxy inverso.
 
+## Copias de seguridad
+
+El servicio `backup` de los dos compose guarda la base de datos y las imágenes subidas en un único archivo
+`beer-designer-FECHA-HORA.tar.gz`, dentro de `backups/`. Hace una copia cada 24 horas; si el equipo estaba apagado o
+dormido, la hace al volver. Cada copia se vuelve a leer entera antes de darla por buena. Se conservan las 14 últimas y,
+de las anteriores, la última de cada mes durante 12 meses.
+
+```bash
+podman logs beer-designer-backup                           # qué ha hecho
+podman exec beer-designer-backup sh /opt/backup.sh now     # copia ahora mismo
+scripts/restore-backup.sh                                  # lista las copias
+scripts/restore-backup.sh beer-designer-FECHA-HORA.tar.gz  # restaura una
+```
+
+Restaurar sustituye todos los datos actuales; antes pide confirmación y guarda una copia de ellos.
+
+Las copias contienen datos personales y no se suben a Git. Por defecto están en el mismo disco que la aplicación: para
+protegerse de una avería, cambia la carpeta en `.env` con `BACKUP_DIR=/ruta/a/otra/carpeta` o copia `backups/` a otro
+sitio. También se pueden ajustar `BACKUP_EVERY_HOURS`, `BACKUP_KEEP` y `BACKUP_KEEP_MONTHS`.
+
 ## Desarrollo frontend
 
 Instala dependencias:
