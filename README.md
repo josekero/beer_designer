@@ -5,7 +5,7 @@ Aplicacion para disenar recetas de cerveza artesanal y sidra con referencia BJCP
 ## Stack
 
 - Frontend: Angular 21 con componentes standalone y formularios reactivos.
-- Backend: Java 25 LTS + Spring Boot 3.5 + Spring Data JPA/Hibernate.
+- Backend: Java 25 LTS + Spring Boot 4.1 + Spring Data JPA/Hibernate.
 - Base de datos: PostgreSQL 16.
 - Observabilidad: Prometheus 3.13 + Grafana 13.1.
 - Contenedores: Podman/Docker.
@@ -29,7 +29,7 @@ flowchart LR
         end
 
         subgraph backend["Backend · puerto interno 8080"]
-            api["Java 25 LTS<br/>Spring Boot 3.5 · API REST"]
+            api["Java 25 LTS<br/>Spring Boot 4.1 · API REST"]
             auth["Spring Security<br/>Sesiones + CSRF"]
             services["Servicios de dominio<br/>Aislamiento por propietario"]
             jpa["Spring Data JPA<br/>Hibernate"]

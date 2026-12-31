@@ -1,6 +1,6 @@
 # Despliegue local con Podman
 
-Esta versión empaqueta el frontend Angular, una base de datos PostgreSQL local, un backend Spring Boot 3.5 sobre Java 25 LTS y una capa de observabilidad con Prometheus y Grafana. El frontend se sirve con Nginx como SPA, mientras que el backend expone una API REST sobre PostgreSQL.
+Esta versión empaqueta el frontend Angular, una base de datos PostgreSQL local, un backend Spring Boot 4.1 sobre Java 25 LTS y una capa de observabilidad con Prometheus y Grafana. El frontend se sirve con Nginx como SPA, mientras que el backend expone una API REST sobre PostgreSQL.
 
 ## Requisitos
 
@@ -234,7 +234,7 @@ export AUTH_SECURE_COOKIE=true
 `AUTH_SECURE_COOKIE=true` requiere HTTPS. PostgreSQL y el volumen de imágenes conservan cuentas, sesiones,
 avatares y logos al reconstruir los contenedores.
 
-El backend vive en `backend/`, utiliza Java 25 LTS con Spring Boot 3.5 y expone una API REST sobre PostgreSQL. La imagen se construye con `maven:3.9.16-eclipse-temurin-25-alpine` y se ejecuta sobre `eclipse-temurin:25.0.3_9-jre-alpine-3.23`.
+El backend vive en `backend/`, utiliza Java 25 LTS con Spring Boot 4.1 y expone una API REST sobre PostgreSQL. La imagen se construye con `maven:3.9.16-eclipse-temurin-25-alpine` y se ejecuta sobre `eclipse-temurin:25.0.3_9-jre-alpine-3.23`.
 
 Comprueba la versión local antes de compilar fuera de Podman:
 
