@@ -48,7 +48,7 @@ import { HopIcon } from '../../../shared/components/hop-icon/hop-icon';
     HopIcon,
   ],
   templateUrl: './recipe-editor.html',
-  styleUrl: './recipe-editor.scss',
+  styleUrls: ['./recipe-editor.scss', './recipe-editor-rows.scss'],
 })
 export class RecipeEditor implements OnInit {
   readonly glassware = BEER_GLASSWARE;

@@ -62,7 +62,9 @@ http://localhost:8081
 
 ## PostgreSQL local
 
-El proyecto incluye un servicio `postgres` en `compose.yaml` y scripts de inicialización en `db/init`.
+El proyecto incluye un servicio `postgres` en `compose.yaml`. El esquema y los datos iniciales los crea el backend al
+arrancar con sus migraciones Flyway. No montes `db/init` en el contenedor: crea las mismas tablas y las migraciones
+fallan en una base de datos nueva.
 
 Credenciales locales:
 
@@ -74,7 +76,10 @@ HOST: localhost
 PORT: 5432
 ```
 
-Schema y seed:
+Puedes cambiar la contraseña con `POSTGRES_PASSWORD` antes del primer arranque. En un volumen ya creado hay que
+cambiarla también dentro de PostgreSQL con `ALTER USER`.
+
+Scripts SQL de referencia, que no se usan en el despliegue:
 
 ```txt
 db/init/01_schema.sql
@@ -97,9 +102,8 @@ node scripts/generate-postgres-seed.mjs
   -e POSTGRES_DB=beerdb \
   -e POSTGRES_USER=beeruser \
   -e POSTGRES_PASSWORD=beerpass \
-  -p 5432:5432 \
+  -p 127.0.0.1:5432:5432 \
   -v beer_postgres_data:/var/lib/postgresql/data \
-  -v /Users/jaquero/Documents/angular_ws/beerProject/db/init:/docker-entrypoint-initdb.d:ro \
   docker.io/library/postgres:16-alpine
 ```
 
@@ -123,7 +127,7 @@ Parar PostgreSQL:
 /Users/jaquero/Documents/Applications/homebrew/bin/podman stop beer-designer-postgres
 ```
 
-Eliminar los datos persistidos y forzar que se vuelvan a ejecutar los scripts `db/init`:
+Eliminar los datos persistidos (borra recetas y usuarios) para que Flyway recree la base desde cero:
 
 ```bash
 /Users/jaquero/Documents/Applications/homebrew/bin/podman stop beer-designer-postgres
@@ -282,7 +286,7 @@ Arrancar backend en contenedor contra el Postgres ya publicado en el host:
   -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.containers.internal:5432/beerdb \
   -e SPRING_DATASOURCE_USERNAME=beeruser \
   -e SPRING_DATASOURCE_PASSWORD=beerpass \
-  -p 8082:8080 \
+  -p 127.0.0.1:8082:8080 \
   beer-designer-backend:local
 ```
 

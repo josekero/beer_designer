@@ -19,12 +19,11 @@ services:
     environment:
       POSTGRES_DB: beerdb
       POSTGRES_USER: beeruser
-      POSTGRES_PASSWORD: beerpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U beeruser -d beerdb"]
       interval: 5s
@@ -41,7 +40,7 @@ services:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/beerdb
       SPRING_DATASOURCE_USERNAME: beeruser
-      SPRING_DATASOURCE_PASSWORD: beerpass
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
       SPRING_DATASOURCE_INITIALIZATION_FAIL_TIMEOUT: 120000
       RECIPE_IMAGE_STORAGE_PATH: /data/recipe-images
       AUTH_SESSION_HOURS: ${AUTH_SESSION_HOURS:-168}
@@ -50,7 +49,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-BeerDesigner-Admin-2026!}
       ADMIN_NAME: ${ADMIN_NAME:-Beer Designer Admin}
     ports:
-      - "8082:8080"
+      - "127.0.0.1:8082:8080"
     volumes:
       - recipe_images:/data/recipe-images
     depends_on:

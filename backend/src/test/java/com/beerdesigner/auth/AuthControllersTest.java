@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,9 +38,9 @@ class AuthControllersTest {
 
   @Test
   void createsAndClearsStrictSessionCookies() {
-    AuthController controller = new AuthController(auth, avatars, false, 24);
+    AuthController controller = new AuthController(auth, avatars, new LoginAttemptLimiter(), false, 24);
     when(auth.login(any())).thenReturn(new SessionResult(user, "session", "csrf"));
-    var login = controller.login(new LoginRequest("test@example.com", "password123"));
+    var login = controller.login(new LoginRequest("test@example.com", "password123"), new MockHttpServletRequest());
     assertThat(login.getHeaders().get("Set-Cookie")).hasSize(2).allMatch(value -> value.contains("SameSite=Strict"));
 
     MockHttpServletRequest request = new MockHttpServletRequest();
@@ -50,9 +51,33 @@ class AuthControllersTest {
   }
 
   @Test
+  void blocksRepeatedFailuresPerClientBeforeCheckingThePassword() {
+    AuthController controller = new AuthController(auth, avatars, new LoginAttemptLimiter(), false, 24);
+    LoginRequest wrong = new LoginRequest("test@example.com", "wrong");
+    when(auth.login(wrong)).thenThrow(new ResponseStatusException(HttpStatus.UNAUTHORIZED));
+    for (int attempt = 0; attempt < LoginAttemptLimiter.MAX_PER_ACCOUNT; attempt++)
+      assertStatus(HttpStatus.UNAUTHORIZED, () -> controller.login(wrong, from("203.0.113.7")));
+
+    assertStatus(HttpStatus.TOO_MANY_REQUESTS, () -> controller.login(wrong, from("203.0.113.7")));
+    verify(auth, times(LoginAttemptLimiter.MAX_PER_ACCOUNT)).login(wrong);
+    assertStatus(HttpStatus.UNAUTHORIZED, () -> controller.login(wrong, from("203.0.113.8")));
+  }
+
+  private MockHttpServletRequest from(String address) {
+    MockHttpServletRequest request = new MockHttpServletRequest();
+    request.addHeader("X-Real-IP", address);
+    return request;
+  }
+
+  private void assertStatus(HttpStatus status, org.assertj.core.api.ThrowableAssert.ThrowingCallable action) {
+    assertThatThrownBy(action).isInstanceOfSatisfying(ResponseStatusException.class,
+        error -> assertThat(error.getStatusCode()).isEqualTo(status));
+  }
+
+  @Test
   void delegatesAuthenticatedProfileAndGalleryOperations() {
     TestSecurity.asUser();
-    AuthController controller = new AuthController(auth, avatars, false, 24);
+    AuthController controller = new AuthController(auth, avatars, new LoginAttemptLimiter(), false, 24);
     when(auth.gallery()).thenReturn(List.of("teku"));
     when(auth.updateProfile(any(), any())).thenReturn(user);
     assertThat(controller.me().id()).isEqualTo(TestSecurity.USER_ID);

@@ -51,7 +51,7 @@ flowchart LR
             grafana --- grafanaVolume
         end
 
-        nginx -->|"/api y /actuator"| api
+        nginx -->|"/api y /actuator/health"| api
         nginx -->|"/grafana · solo ADMIN"| grafana
         jpa -->|"JDBC"| postgres
         flyway -->|"Esquema y datos"| postgres
@@ -73,7 +73,7 @@ flowchart LR
     class postgres,dbVolume,imageVolume,prometheusVolume,grafanaVolume dataNode
 ```
 
-El navegador solo accede al frontend. Las llamadas relativas a `/api` pasan por Nginx, que las reenvía al backend dentro de la red de contenedores. La ruta `/grafana` pasa primero por la autorización administrativa de Spring Security. Prometheus recoge las métricas de Spring Boot cada 15 segundos y Grafana actualiza el dashboard cada 10 segundos. PostgreSQL, imágenes, métricas y configuración de Grafana se conservan en volúmenes independientes.
+El navegador solo accede al frontend. Las llamadas relativas a `/api` pasan por Nginx, que las reenvía al backend dentro de la red de contenedores. De Actuator, Nginx solo publica `/actuator/health`; las métricas las lee Prometheus por la red interna. La ruta `/grafana` pasa primero por la autorización administrativa de Spring Security. Prometheus recoge las métricas de Spring Boot cada 15 segundos y Grafana actualiza el dashboard cada 10 segundos. PostgreSQL, imágenes, métricas y configuración de Grafana se conservan en volúmenes independientes.
 
 ### Pipeline CI/CD
 
@@ -163,7 +163,9 @@ Email: admin@beerdesigner.local
 Contraseña local inicial: BeerDesigner-Admin-2026!
 ```
 
-La cuenta obliga a cambiar la contraseña. En cualquier despliegue que no sea exclusivamente local define
+La cuenta obliga a cambiar la contraseña: hasta entonces la API solo admite las rutas de `/api/auth`. Tras 5 intentos
+fallidos de acceso a una cuenta desde una misma dirección (o 50 a cualquier cuenta), el login responde `429` durante
+15 minutos. En cualquier despliegue que no sea exclusivamente local define
 `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` antes del primer arranque. Las sesiones usan una cookie
 `HttpOnly`, token CSRF separado, caducidad configurable y contraseñas BCrypt. Para servir exclusivamente por
 HTTPS establece `AUTH_SECURE_COOKIE=true`.
@@ -262,6 +264,8 @@ Frontend: http://localhost:8081
 Backend:  http://localhost:8082
 Postgres: localhost:5432
 ```
+
+Backend y Postgres solo escuchan en `127.0.0.1`; desde otros equipos de la red solo se accede al frontend.
 
 ## Despliegue QNAP / GHCR
 

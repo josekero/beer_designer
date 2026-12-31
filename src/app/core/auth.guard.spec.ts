@@ -28,9 +28,14 @@ describe('authentication guards', () => {
     expect(await firstValueFrom(TestBed.runInInjectionContext(() => authGuard({} as never, { url: '/' } as never)) as never)).toBe(true);
   });
 
-  it('allows an authenticated account to navigate while recommending a password change', async () => {
-    current = { id: 'u1', role: 'USER', passwordChangeRequired: true };
-    expect(await firstValueFrom(TestBed.runInInjectionContext(() => authGuard({} as never, { url: '/recipes' } as never)) as never)).toBe(true);
+  it('keeps an account with the initial password on its profile until it is changed', async () => {
+    current = { id: 'a1', role: 'ADMIN', passwordChangeRequired: true };
+    const visit = (url: string) =>
+      firstValueFrom(TestBed.runInInjectionContext(() => authGuard({} as never, { url } as never)) as never);
+    expect(await visit('/recipes')).toEqual({ commands: ['/account'] });
+    expect(await visit('/account')).toBe(true);
+    expect(await firstValueFrom(TestBed.runInInjectionContext(() => adminGuard({} as never, {} as never)) as never))
+      .toEqual({ commands: ['/'] });
   });
 
   it('restricts administration to administrators', async () => {

@@ -17,7 +17,7 @@ services:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/beerdb
       SPRING_DATASOURCE_USERNAME: beeruser
-      SPRING_DATASOURCE_PASSWORD: beerpass
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
       SPRING_DATASOURCE_INITIALIZATION_FAIL_TIMEOUT: 120000
       RECIPE_IMAGE_STORAGE_PATH: /data/recipe-images
       AUTH_SESSION_HOURS: ${AUTH_SESSION_HOURS:-168}
@@ -43,7 +43,7 @@ services:
     environment:
       POSTGRES_DB: beerdb
       POSTGRES_USER: beeruser
-      POSTGRES_PASSWORD: beerpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

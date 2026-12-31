@@ -31,8 +31,9 @@ public class SecurityConfig {
             .sessionAuthenticationStrategy(new NullAuthenticatedSessionStrategy()))
         .authorizeHttpRequests(auth -> auth
             .requestMatchers("/api/auth/login", "/api/auth/register", "/api/health", "/actuator/health").permitAll()
+            .requestMatchers("/api/auth/**").authenticated()
             .requestMatchers("/api/admin/**").hasRole("ADMIN")
-            .requestMatchers("/api/**").authenticated()
+            .requestMatchers("/api/**").hasAnyRole("USER", "ADMIN")
             .anyRequest().permitAll())
         .exceptionHandling(errors -> errors.authenticationEntryPoint((request, response, exception) ->
             response.sendError(HttpStatus.UNAUTHORIZED.value(), "Authentication required")))
