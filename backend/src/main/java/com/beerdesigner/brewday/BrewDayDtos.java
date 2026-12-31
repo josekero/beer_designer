@@ -7,6 +7,7 @@
 
 package com.beerdesigner.brewday;
 
+import com.beerdesigner.inventory.InventoryDtos.InventoryUsageDto;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -50,7 +51,8 @@ public final class BrewDayDtos {
       List<BrewDayAdditionDto> additions,
       List<BrewDayEventDto> events,
       List<BrewDayTaskDto> tasks,
-      OffsetDateTime updatedAt
+      OffsetDateTime updatedAt,
+      List<InventoryUsageDto> inventory
   ) {}
 
   public record BrewDayMaltDto(
@@ -60,12 +62,14 @@ public final class BrewDayDtos {
       String substituteName,
       String notes,
       BigDecimal plannedPercent,
-      String lotNumber
+      String lotNumber,
+      String ingredientId
   ) {}
 
   public record BrewDayAdditionDto(String ingredientName, String brand, BigDecimal plannedAmountG,
       BigDecimal actualAmountG, String stage, Integer plannedTimeMin, Integer actualTimeMin,
-      BigDecimal temperatureC, String dayLabel, String notes, String lotNumber) {}
+      BigDecimal temperatureC, String dayLabel, String notes, String lotNumber,
+      String ingredientType, String ingredientId) {}
 
   public record BrewDayHopDto(
       String ingredientName,
@@ -78,11 +82,12 @@ public final class BrewDayDtos {
       String use,
       String substituteName,
       String notes,
-      String lotNumber
+      String lotNumber,
+      String ingredientId
   ) {}
 
   public record BrewDayYeastDto(String ingredientName,BigDecimal plannedAmount,BigDecimal actualAmount,
-      String unit,String lotNumber,BigDecimal pitchTempC,String notes) {}
+      String unit,String lotNumber,BigDecimal pitchTempC,String notes,String ingredientId) {}
 
   public record BrewDayEventDto(
       LocalTime eventTime,
@@ -92,5 +97,6 @@ public final class BrewDayDtos {
       String unit
   ) {}
 
-  public record BrewDayTaskDto(LocalDate taskDate, LocalTime taskTime, String type, String title, String status, String notes) {}
+  public record BrewDayTaskDto(LocalDate taskDate, LocalTime taskTime, String type, String title, String status, String notes,
+      String ingredientType, String ingredientId, BigDecimal amount, String unit) {}
 }

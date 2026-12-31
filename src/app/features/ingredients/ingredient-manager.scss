@@ -88,7 +88,7 @@ button,
   white-space: nowrap;
   cursor: pointer;
 }
-.stock-filter input { position: absolute; opacity: 0; pointer-events: none; }
+.stock-filter input { position: absolute; width: 1px; opacity: 0; pointer-events: none; }
 .stock-filter-switch {
   display: flex;
   align-items: center;
@@ -290,7 +290,7 @@ button,
 .selected-stock.in-stock { border-color: #b9d8c4; background: #e6efe8; color: #135e4b; }
 .selected-stock small,.selected-stock strong { display: block; }
 .selected-stock small { font-size: .68rem; font-weight: 900; text-transform: uppercase; }
-.selected-stock button { min-height: 36px; padding: 0 .7rem; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.selected-stock > button { min-height: 36px; padding: 0 .7rem; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
 
 .editor-heading {
   display: flex;
@@ -431,3 +431,5 @@ pre {
     grid-column: 1;
   }
 }
+
+.stock-lots { grid-column: 1 / -1; }

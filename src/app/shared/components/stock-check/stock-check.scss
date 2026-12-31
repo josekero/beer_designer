@@ -1,0 +1,10 @@
+:host { display: block; }
+.headline { display: flex; align-items: center; gap: 0.4rem; margin: 0; color: #8a4b12; font-weight: 800; }
+.headline.complete { color: #135e4b; }
+.headline .material-symbols-rounded { font-size: 1.2rem; }
+ul { display: grid; gap: 0.35rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+ul:empty { display: none; }
+li { display: grid; gap: 0.05rem; padding-left: 0.6rem; border-left: 3px solid #d29a5b; }
+li[data-state='none'] { border-color: #b94e45; }
+li strong { color: var(--ink); font-size: 0.9rem; }
+li span, .empty { margin: 0; color: var(--muted); font-size: 0.82rem; }

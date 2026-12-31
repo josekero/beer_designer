@@ -95,6 +95,20 @@
         <label>{{ 'Título' | uiTranslate }}<input formControlName="title" /></label>
       </div>
 
+      <section class="inventory-sheet">
+        <h3>{{ 'Inventario de esta elaboración' | uiTranslate }}</h3>
+        @if (inventoryUsage.length) {
+          <p><strong>{{ 'Descontado del inventario' | uiTranslate }}: {{ inventoryUsage.length - inventoryGaps.length }} {{ 'de' | uiTranslate }} {{ inventoryUsage.length }}</strong></p>
+          @for (gap of inventoryGaps; track gap) { <p>{{ gap }}</p> }
+        } @else {
+          <app-stock-check [requirements]="requirements" />
+        }
+        @if (unlinkedNames.length) {
+          <p>{{ 'Sin enlazar con el catálogo, no se descuentan:' | uiTranslate }} {{ unlinkedNames.join(', ') }}</p>
+        }
+        <p class="inventory-hint">{{ 'Se descuenta al guardar la hoja en curso o terminada. Si la cancelas, vuelve al inventario.' | uiTranslate }}</p>
+      </section>
+
       <section class="measurements">
         <h3>{{ 'Objetivos y resultados' | uiTranslate }}</h3>
         <div class="form-grid compact">
@@ -126,7 +140,7 @@
           <button type="button" class="ghost" (click)="addMalt()">{{ 'Añadir' | uiTranslate }}</button>
         </div>
         <div class="table-head malt-line" aria-hidden="true"><span>{{ 'Ingrediente' | uiTranslate }}</span><span>% {{ 'Receta' | uiTranslate }}</span><span>Plan kg</span><span>Real kg</span><span>{{ 'Número de lote' | uiTranslate }}</span><span>{{ 'Observaciones' | uiTranslate }}</span><span></span></div>
-        @for (row of maltRows.controls; track $index; let index = $index) {
+        @for (row of maltRows.controls; track row; let index = $index) {
           <div class="line-grid malt-line" [formGroupName]="index">
             <label class="sr-only" [for]="'malt-name-'+index">Ingrediente</label><input [id]="'malt-name-'+index" formControlName="ingredientName" placeholder="Ingrediente" list="brew-malts" />
             <output>{{ row.get('plannedPercent')?.value | number:'1.1-1' }}%</output>
@@ -142,7 +156,7 @@
       <section formArrayName="additions">
         <div class="section-title"><h3>{{ 'Adjuntos y adiciones de proceso' | uiTranslate }}</h3><button type="button" class="ghost" (click)="addAddition()">{{ 'Añadir' | uiTranslate }}</button></div>
         <div class="table-head addition-line" aria-hidden="true"><span>{{ 'Ingrediente' | uiTranslate }}</span><span>{{ 'Marca' | uiTranslate }}</span><span>Plan g</span><span>Real g</span><span>Fase</span><span>Plan min</span><span>Real min</span><span>°C</span><span>Día</span><span>{{ 'Número de lote' | uiTranslate }}</span><span>{{ 'Observaciones' | uiTranslate }}</span><span></span></div>
-        @for (row of additionRows.controls; track $index; let index = $index) {
+        @for (row of additionRows.controls; track row; let index = $index) {
           <div class="addition-line" [formGroupName]="index">
             <label class="sr-only" [for]="'addition-name-'+index">Ingrediente</label><input [id]="'addition-name-'+index" formControlName="ingredientName" placeholder="Ingrediente" list="brew-adjuncts" />
             <label class="sr-only" [for]="'addition-brand-'+index">Marca</label><input [id]="'addition-brand-'+index" formControlName="brand" placeholder="Marca" />
@@ -166,7 +180,7 @@
           <button type="button" class="ghost" (click)="addHop()">{{ 'Añadir' | uiTranslate }}</button>
         </div>
         <div class="table-head hop-line" aria-hidden="true"><span>{{ 'Ingrediente' | uiTranslate }}</span><span>Plan g</span><span>Real g</span><span>Plan min</span><span>Real min</span><span>Plan °C</span><span>Real °C</span><span>{{ 'Uso' | uiTranslate }}</span><span>{{ 'Número de lote' | uiTranslate }}</span><span>{{ 'Observaciones' | uiTranslate }}</span><span></span></div>
-        @for (row of hopRows.controls; track $index; let index = $index) {
+        @for (row of hopRows.controls; track row; let index = $index) {
           <div class="line-grid hop-line" [formGroupName]="index">
             <label class="sr-only" [for]="'hop-name-'+index">Ingrediente</label><input [id]="'hop-name-'+index" formControlName="ingredientName" placeholder="Ingrediente" list="brew-hops" />
             <label class="sr-only" [for]="'hop-plan-'+index">Cantidad planificada en gramos</label><input [id]="'hop-plan-'+index" type="number" formControlName="plannedAmountG" step="0.1" placeholder="Plan g" />
@@ -186,7 +200,7 @@
       <section formArrayName="yeasts">
         <div class="section-title"><h3>{{ 'Levaduras e inoculación' | uiTranslate }}</h3><button type="button" class="ghost" (click)="addYeast()">{{ 'Añadir' | uiTranslate }}</button></div>
         <div class="table-head yeast-line" aria-hidden="true"><span>{{ 'Levaduras' | uiTranslate }}</span><span>Plan</span><span>Real</span><span>{{ 'Unidad' | uiTranslate }}</span><span>{{ 'Número de lote' | uiTranslate }}</span><span>Inocular °C</span><span>{{ 'Observaciones' | uiTranslate }}</span><span></span></div>
-        @for(row of yeastRows.controls;track $index;let index=$index){
+        @for(row of yeastRows.controls;track row;let index=$index){
           <div class="line-grid yeast-line" [formGroupName]="index">
             <label class="sr-only" [for]="'yeast-name-'+index">Levadura</label><input [id]="'yeast-name-'+index" formControlName="ingredientName" placeholder="Levadura" list="brew-yeasts" />
             <label class="sr-only" [for]="'yeast-plan-'+index">Cantidad planificada</label><input [id]="'yeast-plan-'+index" type="number" formControlName="plannedAmount" step="0.1" placeholder="Plan" />
@@ -206,7 +220,7 @@
           <button type="button" class="ghost" (click)="addEvent()">{{ 'Añadir' | uiTranslate }}</button>
         </div>
         <div class="table-head event-line" aria-hidden="true"><span>Hora</span><span>{{ 'Tipo' | uiTranslate }}</span><span>{{ 'Descripción' | uiTranslate }} / control</span><span>Valor</span><span>{{ 'Unidad' | uiTranslate }}</span><span></span></div>
-        @for (row of eventRows.controls; track $index; let index = $index) {
+        @for (row of eventRows.controls; track row; let index = $index) {
           <div class="line-grid event-line" [formGroupName]="index">
             <label class="sr-only" [for]="'event-time-'+index">Hora</label><input [id]="'event-time-'+index" type="time" formControlName="eventTime" />
             <label class="sr-only" [for]="'event-type-'+index">Tipo</label><input [id]="'event-type-'+index" formControlName="type" placeholder="Tipo" />
@@ -224,7 +238,7 @@
           <button type="button" class="ghost" (click)="addTask('dry hop',3)">+ Dry hop</button><button type="button" class="ghost" (click)="addTask('adjunto',3)">+ Adjunto</button>
           <button type="button" class="ghost" (click)="addTask('cold crash',7)">+ Cold crash</button><button type="button" class="ghost" (click)="addTask('envasado',14)">+ Envasado</button>
         </div>
-        @for (row of taskRows.controls; track $index; let index=$index) {
+        @for (row of taskRows.controls; track row; let index=$index) {
           <div class="task-line" [formGroupName]="index">
             <label class="sr-only" [for]="'task-date-'+index">Fecha</label><input [id]="'task-date-'+index" type="date" formControlName="taskDate" />
             <label class="sr-only" [for]="'task-time-'+index">Hora</label><input [id]="'task-time-'+index" type="time" formControlName="taskTime" />

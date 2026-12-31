@@ -6,15 +6,18 @@
 //------------------------------------------------
 
 import { DatePipe, DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { filter, take } from 'rxjs';
+import { filter, skip, take } from 'rxjs';
 import { ApiRepositoryService } from '../../core/services/api-repository.service';
 import { CatalogService } from '../../core/services/catalog.service';
 import { RecipeStoreService } from '../../core/services/recipe-store.service';
-import { Adjunct, BrewDay, BrewDayTask, Brewery, EquipmentProfile, Hop, Malt, Recipe, Yeast } from '../../models/brewing.models';
+import { Adjunct, BrewDay, BrewDayTask, Brewery, BrewingSalt, EquipmentProfile, Hop, IngredientCatalogType, InventoryUsage, Malt, Recipe, Yeast } from '../../models/brewing.models';
 import { NotificationService } from '../../core/services/notification.service';
 import { BrewingCalculatorService } from '../../core/services/brewing-calculator.service';
+import { StockCheck } from '../../shared/components/stock-check/stock-check';
+import { IngredientRequirement, StockedIngredient, brewDayDemands, checkStock, formatAmount } from '../../shared/inventory';
 import { UiTranslatePipe } from '../../shared/pipes/ui-translate.pipe';
 
 interface CalendarDay {
@@ -26,9 +29,16 @@ interface CalendarDay {
   tasks: { task: BrewDayTask; brewDay: BrewDay }[];
 }
 
+interface LinkedRow {
+  ingredientName: string;
+  /** Name that `ingredientId` belongs to. When the user types another one, the row is linked again. */
+  linkedName: string;
+  ingredientId: string;
+}
+
 @Component({
   selector: 'app-brew-day-planner',
-  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, UiTranslatePipe],
+  imports: [DatePipe, DecimalPipe, ReactiveFormsModule, StockCheck, UiTranslatePipe],
   templateUrl: './brew-day-planner.html',
   styleUrl: './brew-day-planner.scss'
 })
@@ -38,6 +48,7 @@ export class BrewDayPlanner implements OnInit {
   private readonly catalog = inject(CatalogService);
   private readonly fb = inject(FormBuilder);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly notifications=inject(NotificationService);
   private readonly calculator=inject(BrewingCalculatorService);
 
@@ -55,6 +66,9 @@ export class BrewDayPlanner implements OnInit {
   hops: Hop[] = [];
   yeasts:Yeast[]=[];
   adjuncts:Adjunct[]=[];
+  salts: BrewingSalt[] = [];
+  /** What the saved sheet already took from the inventory. */
+  inventoryUsage: InventoryUsage[] = [];
   equipmentProfiles:EquipmentProfile[]=[];
   breweries:Brewery[]=[];
   persistedBrewDay=false;
@@ -128,8 +142,19 @@ export class BrewDayPlanner implements OnInit {
       this.hops = catalog.hops;
       this.yeasts=catalog.yeasts;
       this.adjuncts=catalog.adjuncts;
+      this.salts = catalog.salts ?? [];
       this.equipmentProfiles=catalog.equipmentProfiles;
       if(!this.persistedBrewDay){const recipe=this.recipeList.find(item=>item.id===this.form.controls.recipeId.value);if(recipe)this.loadRecipeSnapshot(recipe);}
+    });
+
+    // Later emissions only bring the stock up to date; they must not reload the sheet.
+    this.catalog.catalog$.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe((catalog) => {
+      this.malts = catalog.malts;
+      this.hops = catalog.hops;
+      this.yeasts = catalog.yeasts;
+      this.adjuncts = catalog.adjuncts;
+      this.salts = catalog.salts;
+      this.cdr.markForCheck();
     });
 
     this.api.getBreweries().pipe(take(1)).subscribe({
@@ -264,19 +289,76 @@ export class BrewDayPlanner implements OnInit {
       return;
     }
 
-    const brewDay = this.form.getRawValue() as BrewDay;
+    const brewDay = this.linkedBrewDay();
     this.api.saveBrewDay(brewDay).pipe(take(1)).subscribe((saved) => {
       this.status = `Hoja guardada: ${saved.batchNumber}`;
       this.currentMonth = this.monthFromDateInput(saved.brewDate);
       this.selectedDate = saved.brewDate;
       this.patchBrewDay(saved);
       this.persistedBrewDay=true;
+      this.catalog.refreshInventory();
       this.notifications.success(`Elaboración “${saved.batchNumber}” guardada.`);
       this.loadMonth();
     },()=>this.notifications.error('No se pudo guardar la elaboración.'));
   }
 
-  deleteBrewDay():void{const id=this.form.controls.id.value,batch=this.form.controls.batchNumber.value;if(!this.persistedBrewDay||!id||!window.confirm(`¿Eliminar definitivamente la elaboración ${batch}? También se borrarán su registro y tareas posteriores.`))return;this.api.deleteBrewDay(id).pipe(take(1)).subscribe({next:()=>{this.notifications.success(`Elaboración “${batch}” eliminada.`);this.createNew(this.selectedDate);this.loadMonth();},error:()=>this.notifications.error('No se pudo eliminar la elaboración.')});}
+  deleteBrewDay():void{const id=this.form.controls.id.value,batch=this.form.controls.batchNumber.value;if(!this.persistedBrewDay||!id||!window.confirm(`¿Eliminar definitivamente la elaboración ${batch}? También se borrarán su registro y tareas posteriores.${this.inventoryUsage.some(item => item.deducted > 0) ? ' El inventario no cambia: si no llegaste a elaborarla, guárdala antes como cancelada para recuperar los ingredientes.' : ''}`))return;this.api.deleteBrewDay(id).pipe(take(1)).subscribe({next:()=>{this.notifications.success(`Elaboración “${batch}” eliminada.`);this.createNew(this.selectedDate);this.loadMonth();},error:()=>this.notifications.error('No se pudo eliminar la elaboración.')});}
+
+  /** What the sheet needs compared with the inventory, before it is deducted. */
+  get requirements(): IngredientRequirement[] {
+    return checkStock(brewDayDemands(this.linkedBrewDay()), {
+      malts: this.malts, hops: this.hops, yeasts: this.yeasts, adjuncts: this.adjuncts, salts: this.salts,
+    });
+  }
+
+  /** Ingredients that the sheet asked for and the inventory could not give in full. */
+  get inventoryGaps(): string[] {
+    return this.inventoryUsage
+      .filter(item => item.requested - item.deducted > 0.05)
+      .map(item => {
+        const name = this.ingredients(item.ingredientType).find(candidate => candidate.id === item.ingredientId)?.name ?? item.ingredientId;
+        return item.deducted > 0
+          ? `${name}: ${formatAmount(item.deducted, item.unit)} de ${formatAmount(item.requested, item.unit)}`
+          : `${name}: no estaba en el inventario con cantidad`;
+      });
+  }
+
+  /** Rows whose name is not in the catalogue, or is shared by several brands. */
+  get unlinkedNames(): string[] {
+    const day = this.linkedBrewDay();
+    return [...day.malts, ...day.hops, ...day.yeasts, ...day.additions]
+      .filter(item => item.ingredientName && !item.ingredientId)
+      .map(item => item.ingredientName);
+  }
+
+  private ingredients(type: IngredientCatalogType): StockedIngredient[] {
+    const catalog: Partial<Record<IngredientCatalogType, StockedIngredient[]>> = {
+      malts: this.malts, hops: this.hops, yeasts: this.yeasts, adjuncts: this.adjuncts, salts: this.salts,
+    };
+    return catalog[type] ?? [];
+  }
+
+  /** The sheet with every row linked to the catalogue, taking into account the names typed by hand. */
+  private linkedBrewDay(): BrewDay {
+    const { malts, hops, yeasts, additions, ...day } = this.form.getRawValue() as Record<string, unknown> & {
+      malts: LinkedRow[]; hops: LinkedRow[]; yeasts: LinkedRow[]; additions: LinkedRow[];
+    };
+    const link = (rows: LinkedRow[], ...types: IngredientCatalogType[]) => rows.map(({ linkedName, ...row }) => {
+      if (row.ingredientName === linkedName) return row;
+      for (const type of types) {
+        const matches = this.ingredients(type).filter(item => item.name === row.ingredientName);
+        const owned = matches.filter(item => item.inStock);
+        const match = matches.length === 1 ? matches[0] : owned.length === 1 ? owned[0] : undefined;
+        if (match) return { ...row, ingredientId: match.id, ...(types.length > 1 ? { ingredientType: type } : {}) };
+      }
+      return { ...row, ingredientId: '' };
+    });
+    return {
+      ...day,
+      malts: link(malts, 'malts'), hops: link(hops, 'hops'), yeasts: link(yeasts, 'yeasts'),
+      additions: link(additions, 'adjuncts', 'salts'),
+    } as unknown as BrewDay;
+  }
 
   onBrewDateChange(date: string): void {
     if (!date) {
@@ -404,6 +486,8 @@ export class BrewDayPlanner implements OnInit {
   }
 
   private loadRecipeSnapshot(recipe?: Recipe): void {
+    // Changing the recipe of a saved sheet does not move stock until it is saved again.
+    if (!this.persistedBrewDay) this.inventoryUsage = [];
     this.maltRows.clear();
     this.hopRows.clear();
     this.yeastRows.clear();
@@ -416,19 +500,23 @@ export class BrewDayPlanner implements OnInit {
     const totalMalt = recipe?.malts.reduce((sum,item)=>sum+item.amountKg,0) ?? 0;
     recipe?.malts.forEach((item) => {
       const malt = this.malts.find((candidate) => candidate.id === item.maltId);
-      this.maltRows.push(this.maltGroup(malt?.name ?? item.maltId, item.amountKg, item.amountKg, '', item.notes ?? '', totalMalt ? item.amountKg / totalMalt * 100 : 0,''));
+      this.maltRows.push(this.maltGroup(malt?.name ?? item.maltId, item.amountKg, item.amountKg, '', item.notes ?? '', totalMalt ? item.amountKg / totalMalt * 100 : 0,'',malt?.id));
     });
 
     recipe?.hops.forEach((item) => {
       if(item.use==='dry hop')return;
-      if(item.type==='adjunto'){const adjunct=this.adjuncts.find(candidate=>candidate.id===item.adjunctId);this.additionRows.push(this.additionGroup(adjunct?.name??item.adjunctId??'Adjunto','',item.amountG,item.amountG,item.use,item.timeMin,item.timeMin,item.temperatureC??(item.use==='whirlpool'?80:100),'',item.notes??'',''));return;}
+      if(item.type==='adjunto'){const adjunct=this.adjuncts.find(candidate=>candidate.id===item.adjunctId);this.additionRows.push(this.additionGroup(adjunct?.name??item.adjunctId??'Adjunto','',item.amountG,item.amountG,item.use,item.timeMin,item.timeMin,item.temperatureC??(item.use==='whirlpool'?80:100),'',item.notes??'','','adjuncts',adjunct?.id));return;}
       const hop = this.hops.find((candidate) => candidate.id === item.hopId);
       const temperature=item.temperatureC??(item.use==='whirlpool'?80:100);
-      this.hopRows.push(this.hopGroup(hop?.name ?? item.hopId,item.amountG,item.amountG,item.timeMin,item.timeMin,temperature,temperature,item.use,'',item.notes??'',''));
+      this.hopRows.push(this.hopGroup(hop?.name ?? item.hopId,item.amountG,item.amountG,item.timeMin,item.timeMin,temperature,temperature,item.use,'',item.notes??'','',hop?.id));
     });
-    recipe?.yeasts?.forEach(item=>{const yeast=this.yeasts.find(candidate=>candidate.id===item.yeastId);this.yeastRows.push(this.yeastGroup(yeast?.name??item.yeastId,item.amount,item.amount,item.unit,'',item.pitchTempC,item.notes));});
+    recipe?.yeasts?.forEach(item=>{const yeast=this.yeasts.find(candidate=>candidate.id===item.yeastId);this.yeastRows.push(this.yeastGroup(yeast?.name??item.yeastId,item.amount,item.amount,item.unit,'',item.pitchTempC,item.notes,yeast?.id));});
+    recipe?.waterAdditions?.forEach(item => {
+      const salt = this.salts.find(candidate => candidate.id === item.saltId);
+      this.additionRows.push(this.additionGroup(salt?.name ?? item.name, '', item.amountG, item.amountG, 'agua', 0, 0, 0, '', '', '', 'salts', salt?.id));
+    });
     recipe?.processAdditions?.forEach((item)=>this.additionRows.push(this.additionGroup(item.name,item.brand,item.amountG,item.amountG,item.stage,item.timeMin??0,item.timeMin??0,item.temperatureC??0,item.dayLabel,item.notes,'')));
-    recipe?.maturationAdditions?.forEach(item=>{const base=new Date(`${this.form.controls.brewDate.value||this.selectedDate}T12:00:00`);base.setDate(base.getDate()+item.addDay);const notes=[`${item.amount} ${item.unit}`,item.batch,item.contactDays?`${item.contactDays} días de contacto`:'',item.temperatureC?`${item.temperatureC} °C`:'',item.notes].filter(Boolean).join(' · ');this.taskRows.push(this.taskGroup(this.toDateInput(base),'10:00',item.type==='lúpulo'?'dry hop':'adjunto',`Añadir ${item.name}`,'pendiente',notes));});
+    recipe?.maturationAdditions?.forEach(item=>{const base=new Date(`${this.form.controls.brewDate.value||this.selectedDate}T12:00:00`);base.setDate(base.getDate()+item.addDay);const notes=[`${item.amount} ${item.unit}`,item.batch,item.contactDays?`${item.contactDays} días de contacto`:'',item.temperatureC?`${item.temperatureC} °C`:'',item.notes].filter(Boolean).join(' · ');const type:IngredientCatalogType=item.type==='lúpulo'?'hops':'adjuncts';const ingredient=this.ingredients(type).find(candidate=>candidate.id===(item.type==='lúpulo'?item.hopId:item.adjunctId));this.taskRows.push(this.taskGroup(this.toDateInput(base),'10:00',item.type==='lúpulo'?'dry hop':'adjunto',`Añadir ${item.name||ingredient?.name||''}`.trim(),'pendiente',notes,type,ingredient?.id,item.amount,item.unit));});
 
     this.eventRows.push(this.eventGroup('09:00', 'macerado', 'Inicio de macerado', '', ''));
     this.eventRows.push(this.eventGroup('10:00', 'medición', 'pH macerado', '', 'pH'));
@@ -443,14 +531,15 @@ export class BrewDayPlanner implements OnInit {
     this.eventRows.clear();
     this.additionRows.clear();
     this.taskRows.clear();
-    brewDay.malts.forEach((item) => this.maltRows.push(this.maltGroup(item.ingredientName, item.plannedAmountKg ?? 0, item.actualAmountKg ?? 0, item.substituteName, item.notes, item.plannedPercent ?? 0,item.lotNumber??'')));
-    brewDay.hops.forEach((item) => {const temperature=item.use==='whirlpool'?80:100;this.hopRows.push(this.hopGroup(item.ingredientName,item.plannedAmountG??0,item.actualAmountG??0,item.plannedTimeMin??0,item.actualTimeMin??0,item.plannedTemperatureC??temperature,item.actualTemperatureC??item.plannedTemperatureC??temperature,item.use,item.substituteName,item.notes,item.lotNumber??''));});
-    (brewDay.yeasts??[]).forEach(item=>this.yeastRows.push(this.yeastGroup(item.ingredientName,item.plannedAmount??0,item.actualAmount??0,item.unit,item.lotNumber??'',item.pitchTempC??0,item.notes)));
+    brewDay.malts.forEach((item) => this.maltRows.push(this.maltGroup(item.ingredientName, item.plannedAmountKg ?? 0, item.actualAmountKg ?? 0, item.substituteName, item.notes, item.plannedPercent ?? 0,item.lotNumber??'',item.ingredientId)));
+    brewDay.hops.forEach((item) => {const temperature=item.use==='whirlpool'?80:100;this.hopRows.push(this.hopGroup(item.ingredientName,item.plannedAmountG??0,item.actualAmountG??0,item.plannedTimeMin??0,item.actualTimeMin??0,item.plannedTemperatureC??temperature,item.actualTemperatureC??item.plannedTemperatureC??temperature,item.use,item.substituteName,item.notes,item.lotNumber??'',item.ingredientId));});
+    (brewDay.yeasts??[]).forEach(item=>this.yeastRows.push(this.yeastGroup(item.ingredientName,item.plannedAmount??0,item.actualAmount??0,item.unit,item.lotNumber??'',item.pitchTempC??0,item.notes,item.ingredientId)));
     brewDay.events.forEach((item) => this.eventRows.push(this.eventGroup(item.eventTime ?? '', item.type, item.description, item.value, item.unit)));
-    (brewDay.additions ?? []).forEach((item)=>this.additionRows.push(this.additionGroup(item.ingredientName,item.brand,item.plannedAmountG??0,item.actualAmountG??0,item.stage,item.plannedTimeMin??0,item.actualTimeMin??0,item.temperatureC??0,item.dayLabel,item.notes,item.lotNumber??'')));
-    (brewDay.tasks ?? []).forEach(item=>this.taskRows.push(this.taskGroup(item.taskDate,item.taskTime ?? '09:00',item.type,item.title,item.status,item.notes)));
+    (brewDay.additions ?? []).forEach((item)=>this.additionRows.push(this.additionGroup(item.ingredientName,item.brand,item.plannedAmountG??0,item.actualAmountG??0,item.stage,item.plannedTimeMin??0,item.actualTimeMin??0,item.temperatureC??0,item.dayLabel,item.notes,item.lotNumber??'',item.ingredientType,item.ingredientId)));
+    (brewDay.tasks ?? []).forEach(item=>this.taskRows.push(this.taskGroup(item.taskDate,item.taskTime ?? '09:00',item.type,item.title,item.status,item.notes,item.ingredientType,item.ingredientId,item.amount,item.unit)));
+    this.inventoryUsage = brewDay.inventory ?? [];
     this.selectedDate = brewDay.brewDate;
-    this.form.patchValue(brewDay);
+    this.form.patchValue({ ...brewDay, breweryId: brewDay.breweryId ?? '' });
   }
 
   private calendarStartDate(month = this.currentMonth): Date {
@@ -470,7 +559,7 @@ export class BrewDayPlanner implements OnInit {
     return new Date(year, month - 1, 1);
   }
 
-  private maltGroup(ingredientName: string, plannedAmountKg: number, actualAmountKg: number, substituteName: string, notes: string, plannedPercent = 0,lotNumber='') {
+  private maltGroup(ingredientName: string, plannedAmountKg: number, actualAmountKg: number, substituteName: string, notes: string, plannedPercent = 0,lotNumber='',ingredientId='') {
     return this.fb.group({
       ingredientName: [ingredientName],
       plannedAmountKg: [plannedAmountKg],
@@ -479,16 +568,18 @@ export class BrewDayPlanner implements OnInit {
       notes: [notes]
       ,plannedPercent:[plannedPercent]
       ,lotNumber:[lotNumber]
+      ,ingredientId: [ingredientId ?? '']
+      ,linkedName: [ingredientName]
     });
   }
 
-  private additionGroup(ingredientName:string,brand:string,plannedAmountG:number,actualAmountG:number,stage:string,plannedTimeMin:number,actualTimeMin:number,temperatureC:number,dayLabel:string,notes:string,lotNumber=''){
-    return this.fb.group({ingredientName:[ingredientName],brand:[brand],plannedAmountG:[plannedAmountG],actualAmountG:[actualAmountG],stage:[stage],plannedTimeMin:[plannedTimeMin],actualTimeMin:[actualTimeMin],temperatureC:[temperatureC],dayLabel:[dayLabel],notes:[notes],lotNumber:[lotNumber]});
+  private additionGroup(ingredientName:string,brand:string,plannedAmountG:number,actualAmountG:number,stage:string,plannedTimeMin:number,actualTimeMin:number,temperatureC:number,dayLabel:string,notes:string,lotNumber='',ingredientType:IngredientCatalogType='adjuncts',ingredientId=''){
+    return this.fb.group({ingredientName:[ingredientName],brand:[brand],plannedAmountG:[plannedAmountG],actualAmountG:[actualAmountG],stage:[stage],plannedTimeMin:[plannedTimeMin],actualTimeMin:[actualTimeMin],temperatureC:[temperatureC],dayLabel:[dayLabel],notes:[notes],lotNumber:[lotNumber],ingredientType:[ingredientType??'adjuncts'],ingredientId:[ingredientId??''],linkedName:[ingredientName]});
   }
 
-  private taskGroup(taskDate:string,taskTime:string,type:BrewDayTask['type'],title:string,status:BrewDayTask['status'],notes:string){return this.fb.group({taskDate:[taskDate],taskTime:[taskTime],type:[type],title:[title],status:[status],notes:[notes]});}
+  private taskGroup(taskDate:string,taskTime:string,type:BrewDayTask['type'],title:string,status:BrewDayTask['status'],notes:string,ingredientType?:IngredientCatalogType,ingredientId='',amount=0,unit='g'){return this.fb.group({taskDate:[taskDate],taskTime:[taskTime],type:[type],title:[title],status:[status],notes:[notes],ingredientType:[ingredientType??null],ingredientId:[ingredientId??''],amount:[amount??0],unit:[unit??'g']});}
 
-  private hopGroup(ingredientName:string,plannedAmountG:number,actualAmountG:number,plannedTimeMin:number,actualTimeMin:number,plannedTemperatureC:number,actualTemperatureC:number,use:string,substituteName:string,notes:string,lotNumber='') {
+  private hopGroup(ingredientName:string,plannedAmountG:number,actualAmountG:number,plannedTimeMin:number,actualTimeMin:number,plannedTemperatureC:number,actualTemperatureC:number,use:string,substituteName:string,notes:string,lotNumber='',ingredientId='') {
     return this.fb.group({
       ingredientName: [ingredientName],
       plannedAmountG: [plannedAmountG],
@@ -501,10 +592,12 @@ export class BrewDayPlanner implements OnInit {
       substituteName: [substituteName],
       notes: [notes]
       ,lotNumber:[lotNumber]
+      ,ingredientId: [ingredientId ?? '']
+      ,linkedName: [ingredientName]
     });
   }
 
-  private yeastGroup(ingredientName:string,plannedAmount:number,actualAmount:number,unit:string,lotNumber:string,pitchTempC:number,notes:string){return this.fb.group({ingredientName:[ingredientName],plannedAmount:[plannedAmount],actualAmount:[actualAmount],unit:[unit],lotNumber:[lotNumber],pitchTempC:[pitchTempC],notes:[notes]});}
+  private yeastGroup(ingredientName:string,plannedAmount:number,actualAmount:number,unit:string,lotNumber:string,pitchTempC:number,notes:string,ingredientId=''){return this.fb.group({ingredientName:[ingredientName],plannedAmount:[plannedAmount],actualAmount:[actualAmount],unit:[unit],lotNumber:[lotNumber],pitchTempC:[pitchTempC],notes:[notes],ingredientId:[ingredientId??''],linkedName:[ingredientName]});}
 
   private eventGroup(eventTime: string, type: string, description: string, value: string, unit: string) {
     return this.fb.group({

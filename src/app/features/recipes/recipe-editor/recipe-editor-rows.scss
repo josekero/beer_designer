@@ -100,3 +100,33 @@
     margin-top: 0.5rem;
   }
 }
+
+.stock-only {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.stock-only input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #135e4b;
+}
+.stock-only span {
+  display: grid;
+}
+.stock-only strong {
+  color: var(--ink);
+}
+.shopping-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  color: #135e4b;
+  font-weight: 800;
+}

@@ -26,6 +26,7 @@ export interface Hop {
   distributorName?: string;
   distributorUrl?: string;
   inStock?: boolean;
+  lots?: InventoryLot[];
 }
 
 export interface Malt {
@@ -43,6 +44,7 @@ export interface Malt {
   distributorName?: string;
   distributorUrl?: string;
   inStock?: boolean;
+  lots?: InventoryLot[];
 }
 
 export interface Yeast {
@@ -63,6 +65,7 @@ export interface Yeast {
   distributorName?: string;
   distributorUrl?: string;
   inStock?: boolean;
+  lots?: InventoryLot[];
 }
 
 export interface Adjunct {
@@ -81,6 +84,7 @@ export interface Adjunct {
   distributorName?: string;
   distributorUrl?: string;
   inStock?: boolean;
+  lots?: InventoryLot[];
 }
 
 export interface AgingIngredient {
@@ -101,6 +105,7 @@ export interface AgingIngredient {
   distributorName?: string;
   distributorUrl?: string;
   inStock?: boolean;
+  lots?: InventoryLot[];
 }
 
 export interface WaterProfile {
@@ -115,9 +120,31 @@ export interface WaterProfile {
   targetPh: number;
   description: string;
 }
-export interface BrewingSalt{id:string;ownerId?:string;name:string;formula:string;category:string;calciumPercent:number;magnesiumPercent:number;sodiumPercent:number;sulfatePercent:number;chloridePercent:number;bicarbonatePercent:number;description:string;brand?:string;distributorName?:string;inStock?:boolean;}
+export interface BrewingSalt{id:string;ownerId?:string;name:string;formula:string;category:string;calciumPercent:number;magnesiumPercent:number;sodiumPercent:number;sulfatePercent:number;chloridePercent:number;bicarbonatePercent:number;description:string;brand?:string;distributorName?:string;inStock?:boolean;lots?:InventoryLot[];}
 export type IngredientCatalogType='hops'|'malts'|'yeasts'|'adjuncts'|'salts'|'aging';
 export interface IngredientStock {ingredientType:IngredientCatalogType;ingredientId:string;inStock:boolean;}
+export type InventoryUnit = 'g' | 'ml' | 'ud';
+/** Stock of one purchase. `unitSize` is the content of a unit, such as the 11.5 g of a yeast sachet. */
+export interface InventoryLot {
+  id: string;
+  ingredientType: IngredientCatalogType;
+  ingredientId: string;
+  quantity: number;
+  unit: InventoryUnit;
+  unitSize?: number | null;
+  unitSizeUnit?: 'g' | 'ml' | null;
+  lotNumber: string;
+  expiresOn?: string | null;
+  notes: string;
+}
+/** What a brew day asked for and what the inventory could give. */
+export interface InventoryUsage {
+  ingredientType: IngredientCatalogType;
+  ingredientId: string;
+  unit: InventoryUnit;
+  requested: number;
+  deducted: number;
+}
 
 export interface ApplicationUser {
   id:string; email:string; displayName:string; role:'USER'|'ADMIN'; avatarKind:'gallery'|'upload';
@@ -304,11 +331,13 @@ export interface BrewDayMalt {
   notes: string;
   plannedPercent?: number;
   lotNumber?: string;
+  ingredientId?: string;
 }
 
 export interface BrewDayAddition {
   ingredientName: string; brand: string; plannedAmountG?: number; actualAmountG?: number;
   stage: string; plannedTimeMin?: number; actualTimeMin?: number; temperatureC?: number; dayLabel: string; notes: string; lotNumber?:string;
+  ingredientType?: IngredientCatalogType; ingredientId?: string;
 }
 
 export interface BrewDayHop {
@@ -323,9 +352,10 @@ export interface BrewDayHop {
   substituteName: string;
   notes: string;
   lotNumber?:string;
+  ingredientId?: string;
 }
 
-export interface BrewDayYeast {ingredientName:string;plannedAmount?:number;actualAmount?:number;unit:string;lotNumber:string;pitchTempC?:number;notes:string;}
+export interface BrewDayYeast {ingredientName:string;plannedAmount?:number;actualAmount?:number;unit:string;lotNumber:string;pitchTempC?:number;notes:string;ingredientId?:string;}
 
 export interface BrewDayEvent {
   eventTime?: string;
@@ -342,6 +372,10 @@ export interface BrewDayTask {
   title: string;
   status: 'pendiente' | 'completada' | 'cancelada';
   notes: string;
+  ingredientType?: IngredientCatalogType;
+  ingredientId?: string;
+  amount?: number;
+  unit?: string;
 }
 
 export interface Brewery {
@@ -388,6 +422,7 @@ export interface BrewDay {
   events: BrewDayEvent[];
   tasks: BrewDayTask[];
   updatedAt?: string;
+  inventory?: InventoryUsage[];
 }
 
 export type BrewTimerMode = 'countdown' | 'stopwatch';

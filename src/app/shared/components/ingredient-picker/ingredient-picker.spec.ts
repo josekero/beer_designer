@@ -60,6 +60,12 @@ describe('IngredientPicker', () => {
 
     picker.writeValue('mosaic');
     expect(picker.filtered.map(item => item.id)).toEqual(['citra', 'mosaic']);
+
+    picker.showAll = true;
+    expect(picker.filtered).toHaveLength(3);
+    expect(picker.canShowAll).toBe(false);
+    picker.focus();
+    expect(picker.canShowAll).toBe(true);
   });
 
   it('notifica selección, cambio y pérdida de foco', () => {

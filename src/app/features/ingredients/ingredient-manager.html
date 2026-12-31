@@ -53,6 +53,12 @@
               <small>{{ item.distributorName }}</small>
             }
           </button>
+          @if (quantity(item); as amount) {
+            <button class="stock-toggle" type="button" [class.in-stock]="item.inStock" (click)="selectIngredient(item)">
+              <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
+              <small>{{ amount | uiTranslate }}</small>
+            </button>
+          } @else {
           <button
             class="stock-toggle"
             type="button"
@@ -65,6 +71,7 @@
             <span class="material-symbols-rounded" aria-hidden="true">{{ item.inStock ? 'inventory_2' : 'inventory' }}</span>
             <small>{{ (item.inStock ? 'En stock' : 'Sin stock') | uiTranslate }}</small>
           </button>
+          }
         </div>
       } @empty {
         <div class="empty-list" role="status">
@@ -102,10 +109,11 @@
         </section>
         <section class="selected-stock" [class.in-stock]="selectedItem.inStock">
           <span class="material-symbols-rounded" aria-hidden="true">{{ selectedItem.inStock ? 'inventory_2' : 'inventory' }}</span>
-          <span><small>{{ 'Stock' | uiTranslate }}</small><strong>{{ (selectedItem.inStock ? 'Disponible' : 'No disponible') | uiTranslate }}</strong></span>
-          <button type="button" (click)="toggleStock(selectedItem)">
+          <span><small>{{ 'Stock' | uiTranslate }}</small><strong>{{ (quantity(selectedItem) || (selectedItem.inStock ? 'Disponible' : 'No disponible')) | uiTranslate }}</strong></span>
+          @if (!quantity(selectedItem)) {<button type="button" (click)="toggleStock(selectedItem)">
             {{ (selectedItem.inStock ? 'Marcar sin stock' : 'Marcar en stock') | uiTranslate }}
-          </button>
+          </button>}
+          <app-inventory-lots class="stock-lots" [type]="vm.type" [item]="selectedItem" />
         </section>
       }
       @switch (vm.type) {

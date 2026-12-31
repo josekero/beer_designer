@@ -119,10 +119,24 @@
           </div>
         </fieldset>
 
+        <label class="stock-only">
+          <input
+            type="checkbox"
+            [checked]="settings.ingredientPickerStockOnly()"
+            (change)="settings.setIngredientPickerStockOnly($any($event.target).checked)"
+          />
+          <span>
+            <strong>{{ 'Mostrar solo lo que tengo' | uiTranslate }}</strong>
+            <small>{{
+              'Puedes diseñar con todo el catálogo; esto solo acorta las listas.' | uiTranslate
+            }}</small>
+          </span>
+        </label>
+
         <fieldset formArrayName="malts">
           <legend>{{ 'Selector de maltas' | uiTranslate }}</legend>
           <div class="fieldset-title fieldset-buttons">
-            <button type="button" (click)="addMalt(catalog.malts[0].id)">
+            <button type="button" (click)="addMalt(defaultId(catalog.malts))">
               {{ 'Añadir malta' | uiTranslate }}
             </button>
           </div>
@@ -199,11 +213,11 @@
           <legend>{{ 'Lúpulos, adjuntos y plan de hervido' | uiTranslate }}</legend>
           <div class="fieldset-title fieldset-buttons">
             <div class="inline-actions">
-              <button type="button" (click)="addHop(catalog.hops[0].id)">
+              <button type="button" (click)="addHop(defaultId(catalog.hops))">
                 {{ 'Añadir lúpulo' | uiTranslate }}</button
               ><button
                 type="button"
-                (click)="addBoilAdjunct(catalog.hops[0].id, catalog.adjuncts[0].id)"
+                (click)="addBoilAdjunct(defaultId(catalog.hops), defaultId(catalog.adjuncts))"
               >
                 {{ 'Añadir adjunto' | uiTranslate }}
               </button>
@@ -342,7 +356,7 @@
         <fieldset formArrayName="yeasts">
           <legend>{{ 'Levaduras e inoculación' | uiTranslate }}</legend>
           <div class="fieldset-title fieldset-buttons">
-            <button type="button" (click)="addYeast(catalog.yeasts[0].id)">
+            <button type="button" (click)="addYeast(defaultId(catalog.yeasts))">
               {{ 'Añadir levadura' | uiTranslate }}
             </button>
           </div>
@@ -482,7 +496,7 @@
             /></label>
           </div>
           <div formArrayName="waterAdditions" class="nested">
-            @for (group of waterAdditionsArray.controls; track $index) {
+            @for (group of waterAdditionsArray.controls; track group) {
               <div class="line salt-line" [formGroupName]="$index">
                 <label
                   >Sal
@@ -516,7 +530,7 @@
           <div class="fieldset-title fieldset-buttons">
             <button type="button" (click)="addMashStep()">{{ 'Añadir paso' | uiTranslate }}</button>
           </div>
-          @for (group of mashStepsArray.controls; track $index) {
+          @for (group of mashStepsArray.controls; track group) {
             <div class="line mash-step-line" [formGroupName]="$index">
               <label
                 >Paso
@@ -546,7 +560,7 @@
           <div class="fieldset-title fieldset-buttons">
             <button type="button" (click)="addBoilStep()">{{ 'Añadir paso' | uiTranslate }}</button>
           </div>
-          @for (group of boilStepsArray.controls; track $index) {
+          @for (group of boilStepsArray.controls; track group) {
             <div class="line compact" [formGroupName]="$index">
               <label
                 >Paso
@@ -591,7 +605,7 @@
             <span>Etapa</span><span>Inicio día</span><span>Duración</span><span>°C</span
             ><span>Comentarios</span><span></span>
           </div>
-          @for (group of fermentationStepsArray.controls; track $index) {
+          @for (group of fermentationStepsArray.controls; track group) {
             <div class="ingredient-line fermentation-line" [formGroupName]="$index">
               <label
                 ><span class="row-label">Etapa</span
@@ -631,14 +645,14 @@
               <button
                 type="button"
                 (click)="
-                  addMaturationAddition('lúpulo', catalog.hops[0].id, catalog.adjuncts[0].id)
+                  addMaturationAddition('lúpulo', defaultId(catalog.hops), defaultId(catalog.adjuncts))
                 "
               >
                 {{ 'Añadir lúpulo' | uiTranslate }}</button
               ><button
                 type="button"
                 (click)="
-                  addMaturationAddition('adjunto', catalog.hops[0].id, catalog.adjuncts[0].id)
+                  addMaturationAddition('adjunto', defaultId(catalog.hops), defaultId(catalog.adjuncts))
                 "
               >
                 {{ 'Añadir adjunto' | uiTranslate }}
@@ -967,6 +981,19 @@
                 }
               </g>
             </svg>
+          </section>
+
+          <section>
+            <h3>{{ 'Tu inventario para esta receta' | uiTranslate }}</h3>
+            <app-stock-check [requirements]="summary.requirements" />
+            @if (canUploadImage) {
+              <a
+                class="shopping-link"
+                routerLink="/inventory"
+                [queryParams]="{ recipe: form.controls.id.value }"
+                >{{ 'Lista de la compra' | uiTranslate }}</a
+              >
+            }
           </section>
 
           @if (summary.style; as style) {

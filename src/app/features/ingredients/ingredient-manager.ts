@@ -14,6 +14,8 @@ import { ApiRepositoryService } from '../../core/services/api-repository.service
 import { CatalogService } from '../../core/services/catalog.service';
 import { Adjunct, AgingIngredient, BrewingSalt, Flocculation, Hop, HopFormat, HopUse, IngredientCatalogType, Malt, Yeast, YeastType } from '../../models/brewing.models';
 import { UiTranslatePipe } from '../../shared/pipes/ui-translate.pipe';
+import { InventoryLots } from '../../shared/components/inventory-lots/inventory-lots';
+import { stockLabel } from '../../shared/inventory';
 import { matchesSearch } from '../../shared/search';
 import { AuthService } from '../../core/services/auth.service';
 
@@ -22,7 +24,7 @@ type CatalogIngredient = Hop | Malt | Yeast | Adjunct | BrewingSalt | AgingIngre
 
 @Component({
   selector: 'app-ingredient-manager',
-  imports: [AsyncPipe, ReactiveFormsModule, UiTranslatePipe],
+  imports: [AsyncPipe, InventoryLots, ReactiveFormsModule, UiTranslatePipe],
   templateUrl: './ingredient-manager.html',
   styleUrl: './ingredient-manager.scss'
 })
@@ -187,11 +189,16 @@ export class IngredientManager {
     this.patchAgingIngredient(item as AgingIngredient);
   }
 
+  /** Text for the stock of an ingredient that has quantities; empty for the ones that only have the mark. */
+  quantity(item: CatalogIngredient): string {
+    return item.lots?.length ? stockLabel(item.lots) || 'Agotado' : '';
+  }
+
   toggleStock(item: CatalogIngredient): void {
     const inStock = !item.inStock;
     this.api.setIngredientStock(this.typeControl.value, item.id, inStock).pipe(take(1)).subscribe({
       next: () => {
-        this.catalog.refresh();
+        this.catalog.refreshInventory();
         this.statusControl.setValue(`${item.name}: ${inStock ? 'marcado en stock' : 'marcado sin stock'}.`);
       },
       error: () => this.statusControl.setValue(`No se pudo actualizar el stock de ${item.name}.`),

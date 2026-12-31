@@ -149,6 +149,7 @@ Los dos análisis se ejecutan de forma independiente. En pull requests se valida
 - Dashboard de observabilidad con tráfico HTTP, latencia, errores, JVM y conexiones PostgreSQL.
 - Cuentas de usuario, login/logout, avatar propio o de galería y cambio de contraseña.
 - Recetas, elaboraciones, breweries, perfiles y stock aislados por usuario.
+- Inventario por cantidades, lotes y caducidad, lista de la compra por receta y descuento automático al elaborar. Es opcional: se puede diseñar y elaborar sin existencias.
 - Catálogo base compartido y catálogo personal de ingredientes claramente identificado.
 - Panel de administración con usuarios, roles, estado, actividad y conteos de contenido.
 - Community con novedades, recetas públicas, autores y plantillas oficiales copiables al recetario personal.

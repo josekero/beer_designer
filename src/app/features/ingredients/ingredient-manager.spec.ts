@@ -23,9 +23,11 @@ describe('IngredientManager', () => {
   let manager: IngredientManager;
   let api: Record<string, ReturnType<typeof vi.fn>>;
   let refresh: ReturnType<typeof vi.fn>;
+  let refreshInventory: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     refresh = vi.fn();
+    refreshInventory = vi.fn();
     api = {
       saveHop: vi.fn((value: Hop) => of(value)),
       saveMalt: vi.fn((value: Malt) => of(value)),
@@ -45,7 +47,7 @@ describe('IngredientManager', () => {
       providers: [
         FormBuilder,
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: vi.fn(() => 'hops') } } } },
-        { provide: CatalogService, useValue: { catalog$: of(catalogData), refresh } },
+        { provide: CatalogService, useValue: { catalog$: of(catalogData), refresh, refreshInventory } },
         { provide: ApiRepositoryService, useValue: api }
       ]
     });
@@ -78,8 +80,11 @@ describe('IngredientManager', () => {
 
     manager.toggleStock(hop);
     expect(api['setIngredientStock']).toHaveBeenCalledWith('hops', 'citra', false);
-    expect(refresh).toHaveBeenCalledOnce();
+    expect(refreshInventory).toHaveBeenCalledOnce();
     expect(manager.statusControl.value).toContain('sin stock');
+    expect(manager.quantity(hop)).toBe('');
+    expect(manager.quantity({ ...hop, lots: [{ quantity: 250, unit: 'g' }] } as Hop)).toBe('250 g');
+    expect(manager.quantity({ ...hop, lots: [{ quantity: 0, unit: 'g' }] } as Hop)).toBe('Agotado');
     subscription.unsubscribe();
     hop.inStock = undefined;
   });

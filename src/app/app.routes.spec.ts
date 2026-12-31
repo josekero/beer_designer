@@ -5,7 +5,7 @@ import { routes } from './app.routes';
 describe('Application routing', () => {
   it('keeps every main workspace reachable and includes a fallback', () => {
     expect(routes.map(route => route.path)).toEqual([
-      'login', 'register', '', 'community', 'recipes', 'recipes/new', 'brew-days', 'ingredients', 'styles', 'profiles',
+      'login', 'register', '', 'community', 'recipes', 'recipes/new', 'brew-days', 'ingredients', 'inventory', 'styles', 'profiles',
       'account', 'admin', 'breweries', 'calculators', 'timers', 'recipes/:id', '**'
     ]);
     expect(routes.at(-1)?.redirectTo).toBe('');
