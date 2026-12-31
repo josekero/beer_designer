@@ -263,8 +263,8 @@ export class RecipeEditor implements OnInit {
       this.hopPickerItems = catalog.hops.map((x) => ({
         id: x.id,
         label: x.name,
-        meta: `${x.format} · ${x.alphaAcids}% AA · ${x.country}`,
-        search: `${x.brand ?? ''} ${x.aromas.join(' ')}`,
+        meta: `${x.brand ? x.brand + ' · ' : ''}${x.format} · ${x.alphaAcids}% AA · ${x.country}`,
+        search: x.aromas.join(' '),
         inStock: x.inStock,
       }));
       this.adjunctPickerItems = catalog.adjuncts.map((x) => ({
@@ -277,8 +277,8 @@ export class RecipeEditor implements OnInit {
       this.yeastPickerItems = catalog.yeasts.map((x) => ({
         id: x.id,
         label: x.name,
-        meta: `${x.type} · ${x.attenuationMin}-${x.attenuationMax}% · ${x.temperatureMin}-${x.temperatureMax}°C`,
-        search: `${x.brand ?? ''} ${x.laboratory ?? ''} ${x.sensoryProfile}`,
+        meta: `${x.brand ? x.brand + ' · ' : ''}${x.type} · ${x.attenuationMin}-${x.attenuationMax}% · ${x.temperatureMin}-${x.temperatureMax}°C`,
+        search: `${x.laboratory ?? ''} ${x.sensoryProfile}`,
         inStock: x.inStock,
       }));
       this.saltPickerItems = catalog.salts.map((x) => ({

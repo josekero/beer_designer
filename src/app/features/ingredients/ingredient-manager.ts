@@ -14,6 +14,7 @@ import { ApiRepositoryService } from '../../core/services/api-repository.service
 import { CatalogService } from '../../core/services/catalog.service';
 import { Adjunct, AgingIngredient, BrewingSalt, Flocculation, Hop, HopFormat, HopUse, IngredientCatalogType, Malt, Yeast, YeastType } from '../../models/brewing.models';
 import { UiTranslatePipe } from '../../shared/pipes/ui-translate.pipe';
+import { matchesSearch } from '../../shared/search';
 import { AuthService } from '../../core/services/auth.service';
 
 type IngredientType = IngredientCatalogType;
@@ -133,22 +134,12 @@ export class IngredientManager {
     status: this.statusControl.valueChanges.pipe(startWith(this.statusControl.value))
   }).pipe(
     map(({ catalog, type, search, stockOnly, selectedId, status }) => {
-      const query = this.normalizeSearch(search);
       const allItems = this.itemsForType(catalog, type);
       const items = allItems.filter((item) => {
         if (stockOnly && !item.inStock) {
           return false;
         }
-        if (!query) {
-          return true;
-        }
-
-        return this.normalizeSearch([
-          item.name,
-          item.id,
-          item.brand,
-          item.distributorName
-        ].filter(Boolean).join(' ')).includes(query);
+        return matchesSearch([item.name, item.id, item.brand, item.distributorName].filter(Boolean).join(' '), search);
       });
       const selectedItem = allItems.find(item => item.id === selectedId);
       return { catalog, type, selectedId, selectedItem, stockOnly, status, items };
@@ -596,14 +587,6 @@ export class IngredientManager {
     if(type==='salts')return catalog.salts;
 
     return catalog.agingIngredients;
-  }
-
-  private normalizeSearch(value: string): string {
-    return value
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .trim()
-      .toLowerCase();
   }
 
   private importRequest(xml: string) {

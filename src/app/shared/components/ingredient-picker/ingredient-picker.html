@@ -5,5 +5,6 @@
   @if(open){<div class="options" role="listbox">
     @for(item of filtered;track item.id;let index=$index){<button type="button" role="option" [class.active]="index===activeIndex" [attr.aria-selected]="item.id===value" (mousedown)="$event.preventDefault();select(item)"><strong>{{item.label}}</strong>@if(item.meta){<small>{{item.meta}}</small>}@if(item.inStock){<em class="stock-badge">Stock</em>}@if(item.id===value){<span class="material-symbols-rounded">check</span>}</button>}
     @empty{<p>No hay coincidencias</p>}
+    @if(hiddenCount){<p>Hay {{hiddenCount}} más. Escribe nombre o marca para acotar.</p>}
   </div>}
 </div>
