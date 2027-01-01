@@ -22,7 +22,7 @@
               @let recipe = card.recipe;
               <article class="recipe-card" draggable="true" (dragstart)="startRecipe($event,recipe.id,folder.id)" (dragover)="$event.preventDefault();$event.stopPropagation()" (drop)="dropRecipe($event,folder.id,recipe.id);$event.stopPropagation()" [class.has-image]="recipe.image" [class.has-untappd]="recipe.untappdUrl">
                 <span class="card-grip material-symbols-rounded" [title]="'Arrastrar receta' | uiTranslate">drag_indicator</span>
-                @if (recipe.image; as image) {<img class="recipe-watermark" [src]="image.url" alt="" aria-hidden="true" />}
+                @if (recipe.image; as image) {<img class="recipe-label" [src]="image.url" alt="" aria-hidden="true" />}
                 <a class="recipe-main" [routerLink]="['/recipes',recipe.id]">
                   <div class="recipe-content">
                     <div class="recipe-heading"><span>{{ 'Receta' | uiTranslate }}</span>@if (recipe.brewer) {<small class="brewer">por {{ recipe.brewer }}</small>}</div>
