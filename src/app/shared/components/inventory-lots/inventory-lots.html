@@ -1,0 +1,71 @@
+<div class="lots">
+  @for (lot of lots(); track lot.id) {
+    <div class="lot" [class.spent]="lot.quantity <= 0">
+      <strong>{{ lot.quantity > 0 ? amount(lot) : ('Agotado' | uiTranslate) }}</strong>
+      <span class="lot-details">
+        @if (lot.lotNumber) {
+          <span>{{ 'Lote' | uiTranslate }} {{ lot.lotNumber }}</span>
+        }
+        @if (lot.expiresOn) {
+          <span [attr.data-expiry]="expiryState(lot)">
+            {{ (expiryState(lot) === 'expired' ? 'Caducó el' : 'Caduca el') | uiTranslate }}
+            {{ lot.expiresOn | date: 'dd/MM/yyyy' }}
+          </span>
+        }
+        @if (lot.notes) {
+          <span>{{ lot.notes }}</span>
+        }
+      </span>
+      <button type="button" (click)="edit(lot)">{{ 'Corregir' | uiTranslate }}</button>
+      <button
+        type="button"
+        class="icon"
+        (click)="remove(lot)"
+        [attr.aria-label]="'Borrar existencias: ' + amount(lot)"
+      >
+        <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+      </button>
+    </div>
+  }
+
+  @if (formOpen()) {
+    <form class="lot-form" [formGroup]="form" (ngSubmit)="save()">
+      <label
+        >{{ (editing() ? 'Queda' : 'Cantidad') | uiTranslate }}
+        <input type="number" formControlName="quantity" min="0" step="any" />
+      </label>
+      <label
+        >{{ 'Unidad' | uiTranslate }}
+        <select formControlName="unit">
+          @for (unit of units(); track unit) {
+            <option [value]="unit">{{ unitLabel(unit) | uiTranslate }}</option>
+          }
+        </select>
+      </label>
+      @if (form.controls.unit.value === 'ud' && !editing()) {
+        <label
+          >{{ 'Contenido de cada uno' | uiTranslate }}
+          <span class="content">
+            <input type="number" formControlName="unitSize" min="0" step="any" />
+            <select formControlName="unitSizeUnit" [attr.aria-label]="'Medida del contenido' | uiTranslate">
+              <option value="g">g</option>
+              <option value="ml">ml</option>
+            </select>
+          </span>
+        </label>
+      }
+      <label>{{ 'Caducidad' | uiTranslate }}<input type="date" formControlName="expiresOn" /></label>
+      <label>{{ 'Número de lote' | uiTranslate }}<input formControlName="lotNumber" /></label>
+      <label>{{ 'Notas' | uiTranslate }}<input formControlName="notes" /></label>
+      <div class="lot-actions">
+        <button type="submit" class="primary" [disabled]="saving()">{{ 'Guardar existencias' | uiTranslate }}</button>
+        <button type="button" (click)="close()">{{ 'Cancelar' | uiTranslate }}</button>
+      </div>
+    </form>
+  } @else {
+    <button type="button" class="add" (click)="openNew()">
+      <span class="material-symbols-rounded" aria-hidden="true">add</span>
+      {{ 'Añadir existencias' | uiTranslate }}
+    </button>
+  }
+</div>

@@ -52,6 +52,12 @@ public class CatalogWriteService {
     if (!STOCK_TYPES.contains(type)) throw new IllegalArgumentException("Tipo de ingrediente no válido: " + type);
     if (id == null || id.isBlank()) throw new IllegalArgumentException("El identificador del ingrediente es obligatorio");
     boolean inStock = stock != null && stock.inStock();
+    Integer lots = jdbcTemplate.queryForObject(
+        "SELECT count(*) FROM inventory_lots WHERE user_id=? AND ingredient_type=? AND ingredient_id=?",
+        Integer.class, UserContext.userId(), type, id);
+    if (lots != null && lots > 0) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, "Este ingrediente lleva cantidades: cambia sus existencias");
+    }
     jdbcTemplate.update("""
         INSERT INTO ingredient_stock (user_id, ingredient_type, ingredient_id, in_stock, updated_at)
         VALUES (?, ?, ?, ?, now())
@@ -117,9 +123,14 @@ public class CatalogWriteService {
 
   private void deleteStockRows(String type, String id) {
     if (UserContext.isAdmin()) {
+      jdbcTemplate.update("DELETE FROM inventory_lots WHERE ingredient_type=? AND ingredient_id=?", type, id);
       jdbcTemplate.update("DELETE FROM ingredient_stock WHERE ingredient_type=? AND ingredient_id=?", type, id);
       return;
     }
+    jdbcTemplate.update(
+        "DELETE FROM inventory_lots WHERE user_id=? AND ingredient_type=? AND ingredient_id=?",
+        UserContext.userId(), type, id
+    );
     jdbcTemplate.update(
         "DELETE FROM ingredient_stock WHERE user_id=? AND ingredient_type=? AND ingredient_id=?",
         UserContext.userId(), type, id

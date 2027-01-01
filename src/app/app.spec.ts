@@ -21,6 +21,9 @@ const testUser: ApplicationUser = {
 const auth = { user: signal(testUser), ready: signal(true), load: vi.fn(() => of(testUser)), logout: vi.fn(() => of(undefined)) };
 
 describe('App', () => {
+  // The specs share the browser storage: a language left here would change the texts of the others.
+  afterEach(() => localStorage.removeItem('beer-designer.language'));
+
   beforeEach(async () => {
     auth.user.set(testUser);
     await TestBed.configureTestingModule({

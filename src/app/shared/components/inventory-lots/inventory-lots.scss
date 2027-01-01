@@ -1,0 +1,71 @@
+:host { display: block; }
+.lots { display: grid; gap: 0.5rem; }
+.lot {
+  display: grid;
+  grid-template-columns: minmax(110px, auto) 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.lot.spent { opacity: 0.7; }
+.lot-details { display: flex; flex-wrap: wrap; gap: 0.2rem 0.75rem; color: var(--muted); font-size: 0.82rem; }
+.lot-details [data-expiry='soon'] { color: #8a4b12; font-weight: 800; }
+.lot-details [data-expiry='expired'] { color: #9b302a; font-weight: 800; }
+button {
+  min-height: 36px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.icon { display: grid; place-items: center; padding: 0 0.45rem; color: #9b302a; }
+button.icon span { font-size: 1.15rem; }
+button.primary { border-color: #135e4b; background: #135e4b; color: #fff; }
+button.add {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 0.35rem;
+  border-color: #135e4b;
+  color: #135e4b;
+}
+.lot-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.lot-form label { display: grid; align-content: start; gap: 0.3rem; color: var(--muted); font-size: 0.82rem; font-weight: 800; }
+.lot-form input,
+.lot-form select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: #fff;
+  color: #20241f;
+  font: inherit;
+  font-weight: 700;
+}
+.content { display: grid; grid-template-columns: 1fr 68px; gap: 0.35rem; }
+.lot-actions { display: flex; grid-column: 1 / -1; gap: 0.5rem; }
+@media (max-width: 560px) {
+  .lot { grid-template-columns: 1fr auto auto; }
+  .lot-details { grid-row: 2; grid-column: 1 / -1; }
+}

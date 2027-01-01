@@ -15,9 +15,12 @@ import com.beerdesigner.brewday.BrewDayDtos.BrewDayMaltDto;
 import com.beerdesigner.brewday.BrewDayDtos.BrewDayAdditionDto;
 import com.beerdesigner.brewday.BrewDayDtos.BrewDayTaskDto;
 import com.beerdesigner.brewday.BrewDayDtos.BrewDayYeastDto;
+import com.beerdesigner.inventory.InventoryDemand;
+import com.beerdesigner.inventory.InventoryService;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -28,11 +31,16 @@ public class BrewDayService {
   private static final String INGREDIENT_NAME_COLUMN = "ingredient_name";
   private static final String LOT_NUMBER_COLUMN = "lot_number";
   private static final String NOTES_COLUMN = "notes";
+  private static final String INGREDIENT_TYPE_COLUMN = "ingredient_type";
+  private static final String INGREDIENT_ID_COLUMN = "ingredient_id";
+  private static final List<String> CONSUMING_STATUSES = List.of("en curso", "terminada");
 
   private final JdbcTemplate jdbcTemplate;
+  private final InventoryService inventory;
 
-  public BrewDayService(JdbcTemplate jdbcTemplate) {
+  public BrewDayService(JdbcTemplate jdbcTemplate, InventoryService inventory) {
     this.jdbcTemplate = jdbcTemplate;
+    this.inventory = inventory;
   }
 
   public List<BrewDayDto> findBetween(LocalDate from, LocalDate to) {
@@ -116,7 +124,38 @@ public class BrewDayService {
     if (changed == 0) throw new BrewDayNotFoundException(id);
 
     replaceChildren(id, brewDay);
+    inventory.syncBrewDay(id, inventoryDemands(brewDay));
     return findById(id);
+  }
+
+  /** A planned or cancelled brew day uses nothing, so saving it gives back whatever it had taken. */
+  static List<InventoryDemand> inventoryDemands(BrewDayDto brewDay) {
+    List<InventoryDemand> demands = new ArrayList<>();
+    if (!CONSUMING_STATUSES.contains(brewDay.status())) return demands;
+    for (var item : brewDay.malts()) {
+      if (isBlank(item.substituteName()))
+        demands.add(InventoryDemand.of("malts", item.ingredientId(), item.actualAmountKg(), "kg"));
+    }
+    for (var item : brewDay.hops()) {
+      if (isBlank(item.substituteName()))
+        demands.add(InventoryDemand.of("hops", item.ingredientId(), item.actualAmountG(), "g"));
+    }
+    if (brewDay.yeasts() != null) {
+      for (var item : brewDay.yeasts())
+        demands.add(InventoryDemand.of("yeasts", item.ingredientId(), item.actualAmount(), item.unit()));
+    }
+    for (var item : brewDay.additions()) {
+      demands.add(InventoryDemand.of(item.ingredientType(), item.ingredientId(), item.actualAmountG(), "g"));
+    }
+    for (var item : brewDay.tasks()) {
+      if (!"cancelada".equals(item.status()))
+        demands.add(InventoryDemand.of(item.ingredientType(), item.ingredientId(), item.amount(), item.unit()));
+    }
+    return demands;
+  }
+
+  private static boolean isBlank(String value) {
+    return value == null || value.isBlank();
   }
 
   private String ownedId(String requestedId, java.util.UUID ownerId) {
@@ -141,10 +180,10 @@ public class BrewDayService {
       jdbcTemplate.update("""
           INSERT INTO brew_day_malts (
             brew_day_id, ingredient_name, planned_amount_kg, actual_amount_kg,
-            substitute_name, notes, planned_percent, lot_number, position
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            substitute_name, notes, planned_percent, lot_number, ingredient_id, position
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           """, id, item.ingredientName(), item.plannedAmountKg(), item.actualAmountKg(),
-          blankDefault(item.substituteName(), ""), blankDefault(item.notes(), ""), item.plannedPercent(),blankDefault(item.lotNumber(),""),index);
+          blankDefault(item.substituteName(), ""), blankDefault(item.notes(), ""), item.plannedPercent(),blankDefault(item.lotNumber(),""),blankToNull(item.ingredientId()),index);
     }
 
     for (int index = 0; index < brewDay.hops().size(); index++) {
@@ -152,14 +191,14 @@ public class BrewDayService {
       jdbcTemplate.update("""
           INSERT INTO brew_day_hops (
             brew_day_id, ingredient_name, planned_amount_g, actual_amount_g,
-            planned_time_min, actual_time_min, planned_temperature_c, actual_temperature_c, use, substitute_name, notes, lot_number, position
-          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            planned_time_min, actual_time_min, planned_temperature_c, actual_temperature_c, use, substitute_name, notes, lot_number, ingredient_id, position
+          ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
           """, id, item.ingredientName(), item.plannedAmountG(), item.actualAmountG(),
           item.plannedTimeMin(), item.actualTimeMin(),item.plannedTemperatureC(),item.actualTemperatureC(),blankDefault(item.use(), ""),
-          blankDefault(item.substituteName(), ""), blankDefault(item.notes(), ""),blankDefault(item.lotNumber(),""),index);
+          blankDefault(item.substituteName(), ""), blankDefault(item.notes(), ""),blankDefault(item.lotNumber(),""),blankToNull(item.ingredientId()),index);
     }
 
-    if(brewDay.yeasts()!=null)for(int index=0;index<brewDay.yeasts().size();index++){var item=brewDay.yeasts().get(index);jdbcTemplate.update("INSERT INTO brew_day_yeasts (brew_day_id,ingredient_name,planned_amount,actual_amount,unit,lot_number,pitch_temp_c,notes,position) VALUES (?,?,?,?,?,?,?,?,?)",id,item.ingredientName(),item.plannedAmount(),item.actualAmount(),blankDefault(item.unit(),"g"),blankDefault(item.lotNumber(),""),item.pitchTempC(),blankDefault(item.notes(),""),index);}
+    if(brewDay.yeasts()!=null)for(int index=0;index<brewDay.yeasts().size();index++){var item=brewDay.yeasts().get(index);jdbcTemplate.update("INSERT INTO brew_day_yeasts (brew_day_id,ingredient_name,planned_amount,actual_amount,unit,lot_number,pitch_temp_c,notes,ingredient_id,position) VALUES (?,?,?,?,?,?,?,?,?,?)",id,item.ingredientName(),item.plannedAmount(),item.actualAmount(),blankDefault(item.unit(),"g"),blankDefault(item.lotNumber(),""),item.pitchTempC(),blankDefault(item.notes(),""),blankToNull(item.ingredientId()),index);}
 
     for (int index = 0; index < brewDay.events().size(); index++) {
       var item = brewDay.events().get(index);
@@ -173,14 +212,14 @@ public class BrewDayService {
     for (int index = 0; index < brewDay.additions().size(); index++) {
       var item=brewDay.additions().get(index);
       jdbcTemplate.update("""
-          INSERT INTO brew_day_additions (brew_day_id,ingredient_name,brand,planned_amount_g,actual_amount_g,stage,planned_time_min,actual_time_min,temperature_c,day_label,notes,lot_number,position)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-          """, id,item.ingredientName(),item.brand(),item.plannedAmountG(),item.actualAmountG(),item.stage(),item.plannedTimeMin(),item.actualTimeMin(),item.temperatureC(),item.dayLabel(),item.notes(),blankDefault(item.lotNumber(),""),index);
+          INSERT INTO brew_day_additions (brew_day_id,ingredient_name,brand,planned_amount_g,actual_amount_g,stage,planned_time_min,actual_time_min,temperature_c,day_label,notes,lot_number,ingredient_type,ingredient_id,position)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+          """, id,item.ingredientName(),item.brand(),item.plannedAmountG(),item.actualAmountG(),item.stage(),item.plannedTimeMin(),item.actualTimeMin(),item.temperatureC(),item.dayLabel(),item.notes(),blankDefault(item.lotNumber(),""),blankToNull(item.ingredientType()),blankToNull(item.ingredientId()),index);
     }
     for (int index=0; index<brewDay.tasks().size(); index++) {
       var item=brewDay.tasks().get(index);
-      jdbcTemplate.update("INSERT INTO brew_day_tasks (brew_day_id,task_date,task_time,type,title,status,notes,position) VALUES (?,?,?,?,?,?,?,?)",
-          id,item.taskDate(),item.taskTime(),blankDefault(item.type(),"tarea"),item.title(),blankDefault(item.status(),"pendiente"),blankDefault(item.notes(),""),index);
+      jdbcTemplate.update("INSERT INTO brew_day_tasks (brew_day_id,task_date,task_time,type,title,status,notes,ingredient_type,ingredient_id,amount,unit,position) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+          id,item.taskDate(),item.taskTime(),blankDefault(item.type(),"tarea"),item.title(),blankDefault(item.status(),"pendiente"),blankDefault(item.notes(),""),blankToNull(item.ingredientType()),blankToNull(item.ingredientId()),item.amount(),blankToNull(item.unit()),index);
     }
   }
 
@@ -219,7 +258,8 @@ public class BrewDayService {
         additions(id),
         events(id),
         tasks(id),
-        rs.getObject("updated_at", java.time.OffsetDateTime.class)
+        rs.getObject("updated_at", java.time.OffsetDateTime.class),
+        inventory.findUsage(id)
     );
   }
 
@@ -231,7 +271,8 @@ public class BrewDayService {
         rs.getBigDecimal("planned_amount_kg"),
         rs.getBigDecimal("actual_amount_kg"),
         rs.getString("substitute_name"),
-        rs.getString(NOTES_COLUMN), rs.getBigDecimal("planned_percent"),rs.getString(LOT_NUMBER_COLUMN)
+        rs.getString(NOTES_COLUMN), rs.getBigDecimal("planned_percent"),rs.getString(LOT_NUMBER_COLUMN),
+        rs.getString(INGREDIENT_ID_COLUMN)
     ), id);
   }
 
@@ -248,11 +289,11 @@ public class BrewDayService {
         rs.getBigDecimal("actual_temperature_c"),
         rs.getString("use"),
         rs.getString("substitute_name"),
-        rs.getString(NOTES_COLUMN),rs.getString(LOT_NUMBER_COLUMN)
+        rs.getString(NOTES_COLUMN),rs.getString(LOT_NUMBER_COLUMN),rs.getString(INGREDIENT_ID_COLUMN)
     ), id);
   }
 
-  private List<BrewDayYeastDto> yeasts(String id){return jdbcTemplate.query("SELECT * FROM brew_day_yeasts WHERE brew_day_id=? ORDER BY position",(rs,n)->new BrewDayYeastDto(rs.getString(INGREDIENT_NAME_COLUMN),rs.getBigDecimal("planned_amount"),rs.getBigDecimal("actual_amount"),rs.getString("unit"),rs.getString(LOT_NUMBER_COLUMN),rs.getBigDecimal("pitch_temp_c"),rs.getString(NOTES_COLUMN)),id);}
+  private List<BrewDayYeastDto> yeasts(String id){return jdbcTemplate.query("SELECT * FROM brew_day_yeasts WHERE brew_day_id=? ORDER BY position",(rs,n)->new BrewDayYeastDto(rs.getString(INGREDIENT_NAME_COLUMN),rs.getBigDecimal("planned_amount"),rs.getBigDecimal("actual_amount"),rs.getString("unit"),rs.getString(LOT_NUMBER_COLUMN),rs.getBigDecimal("pitch_temp_c"),rs.getString(NOTES_COLUMN),rs.getString(INGREDIENT_ID_COLUMN)),id);}
 
   private List<BrewDayEventDto> events(String id) {
     return jdbcTemplate.query("""
@@ -269,13 +310,15 @@ public class BrewDayService {
   private List<BrewDayAdditionDto> additions(String id) {
     return jdbcTemplate.query("SELECT * FROM brew_day_additions WHERE brew_day_id=? ORDER BY position", (rs,n) -> new BrewDayAdditionDto(
         rs.getString(INGREDIENT_NAME_COLUMN),rs.getString("brand"),rs.getBigDecimal("planned_amount_g"),rs.getBigDecimal("actual_amount_g"),
-        rs.getString("stage"),nullableInt(rs,"planned_time_min"),nullableInt(rs,"actual_time_min"),rs.getBigDecimal("temperature_c"),rs.getString("day_label"),rs.getString(NOTES_COLUMN),rs.getString(LOT_NUMBER_COLUMN)
+        rs.getString("stage"),nullableInt(rs,"planned_time_min"),nullableInt(rs,"actual_time_min"),rs.getBigDecimal("temperature_c"),rs.getString("day_label"),rs.getString(NOTES_COLUMN),rs.getString(LOT_NUMBER_COLUMN),
+        rs.getString(INGREDIENT_TYPE_COLUMN),rs.getString(INGREDIENT_ID_COLUMN)
     ), id);
   }
 
   private List<BrewDayTaskDto> tasks(String id) {
     return jdbcTemplate.query("SELECT * FROM brew_day_tasks WHERE brew_day_id=? ORDER BY task_date,position", (rs,n)->new BrewDayTaskDto(
-        rs.getObject("task_date",LocalDate.class),rs.getTime("task_time").toLocalTime(),rs.getString("type"),rs.getString("title"),rs.getString("status"),rs.getString(NOTES_COLUMN)
+        rs.getObject("task_date",LocalDate.class),rs.getTime("task_time").toLocalTime(),rs.getString("type"),rs.getString("title"),rs.getString("status"),rs.getString(NOTES_COLUMN),
+        rs.getString(INGREDIENT_TYPE_COLUMN),rs.getString(INGREDIENT_ID_COLUMN),rs.getBigDecimal("amount"),rs.getString("unit")
     ),id);
   }
 

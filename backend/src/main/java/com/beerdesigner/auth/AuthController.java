@@ -28,18 +28,27 @@ public class AuthController {
   private final boolean secureCookie;
   private final long sessionHours;
   private final UserAvatarService avatars;
+  private final LoginAttemptLimiter loginAttempts;
 
-  public AuthController(AuthService auth, UserAvatarService avatars,
+  public AuthController(AuthService auth, UserAvatarService avatars, LoginAttemptLimiter loginAttempts,
       @Value("${beer-designer.auth.secure-cookie:false}") boolean secureCookie,
       @Value("${beer-designer.auth.session-hours:168}") long sessionHours) {
     this.auth = auth;
     this.avatars = avatars;
+    this.loginAttempts = loginAttempts;
     this.secureCookie = secureCookie;
     this.sessionHours = sessionHours;
   }
 
   @PostMapping("/register") public ResponseEntity<UserDto> register(@RequestBody RegisterRequest request) { return session(auth.register(request)); }
-  @PostMapping("/login") public ResponseEntity<UserDto> login(@RequestBody LoginRequest request) { return session(auth.login(request)); }
+  @PostMapping("/login")
+  public ResponseEntity<UserDto> login(@RequestBody LoginRequest request, HttpServletRequest http) {
+    String client = clientAddress(http);
+    loginAttempts.acquire(client, request.email());
+    SessionResult result = auth.login(request);
+    loginAttempts.succeeded(client, request.email());
+    return session(result);
+  }
   @GetMapping("/me") public UserDto me() { return UserContext.current(); }
   @GetMapping("/csrf") public CsrfToken csrf(CsrfToken token) { return token; }
   @GetMapping("/avatars") public List<String> avatars() { return auth.gallery(); }
@@ -55,6 +64,12 @@ public class AuthController {
   public ResponseEntity<Void> logout(HttpServletRequest request) {
     auth.logout(SessionAuthenticationFilter.cookie(request, SessionAuthenticationFilter.SESSION_COOKIE));
     return ResponseEntity.noContent().headers(clearCookies()).build();
+  }
+
+  /** Nginx always overwrites X-Real-IP, so clients that come through the proxy cannot forge it. */
+  private static String clientAddress(HttpServletRequest request) {
+    String proxied = request.getHeader("X-Real-IP");
+    return proxied == null || proxied.isBlank() ? request.getRemoteAddr() : proxied.trim();
   }
 
   private ResponseEntity<UserDto> session(SessionResult result) {

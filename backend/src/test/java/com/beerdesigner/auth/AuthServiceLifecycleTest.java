@@ -103,6 +103,9 @@ class AuthServiceLifecycleTest {
     when(passwords.matches("current123", "encoded")).thenReturn(true);
     service.changePassword(id, new PasswordRequest("current123", "different123"));
 
+    assertStatus(HttpStatus.BAD_REQUEST,
+        () -> service.changePassword(id, new PasswordRequest("current123", "current123")));
+
     when(passwords.matches("wrong", "encoded")).thenReturn(false);
     assertStatus(HttpStatus.BAD_REQUEST,
         () -> service.changePassword(id, new PasswordRequest("wrong", "different123")));

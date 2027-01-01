@@ -1,0 +1,148 @@
+<section class="page-header">
+  <p>{{ 'Tus existencias' | uiTranslate }}</p>
+  <h1>{{ 'Inventario' | uiTranslate }}</h1>
+</section>
+
+<div class="tabs">
+  <button type="button" [class.active]="tab() === 'stock'" [attr.aria-pressed]="tab() === 'stock'" (click)="tab.set('stock')">
+    {{ 'Lo que tengo' | uiTranslate }}
+  </button>
+  <button type="button" [class.active]="tab() === 'shopping'" [attr.aria-pressed]="tab() === 'shopping'" (click)="tab.set('shopping')">
+    {{ 'Lista de la compra' | uiTranslate }}
+  </button>
+</div>
+
+@if (tab() === 'stock') {
+  <section class="panel">
+    <h2>{{ 'Añadir una compra' | uiTranslate }}</h2>
+    <div class="add-row">
+      <label
+        >{{ 'Tipo' | uiTranslate }}
+        <select [ngModel]="addType()" (ngModelChange)="changeAddType($event)">
+          @for (option of types; track option.type) {
+            <option [value]="option.type">{{ option.label | uiTranslate }}</option>
+          }
+        </select>
+      </label>
+      <label
+        >{{ 'Ingrediente' | uiTranslate }}
+        <app-ingredient-picker
+          [items]="addItems()"
+          [ngModel]="addId()"
+          (ngModelChange)="addId.set($event)"
+          placeholder="Nombre o marca…"
+          ariaLabel="Ingrediente comprado"
+        />
+      </label>
+    </div>
+    @if (addItem(); as item) {
+      <app-inventory-lots [type]="addType()" [item]="item" />
+    }
+  </section>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <h2>{{ 'Lo que tengo' | uiTranslate }}</h2>
+      <input
+        type="search"
+        [ngModel]="search()"
+        (ngModelChange)="search.set($event)"
+        [placeholder]="'Buscar en el inventario…' | uiTranslate"
+        [attr.aria-label]="'Buscar en el inventario…' | uiTranslate"
+      />
+    </div>
+    @for (group of groups(); track group.type) {
+      <h3>{{ group.label | uiTranslate }}</h3>
+      @for (item of group.items; track item.id) {
+        <div class="stock-item">
+          <button
+            type="button"
+            class="stock-row"
+            [attr.aria-expanded]="expanded() === group.type + '/' + item.id"
+            (click)="toggle(group.type, item)"
+          >
+            <span class="stock-name"><strong>{{ item.name }}</strong><small>{{ item.brand }}</small></span>
+            @switch (expiry(item)) {
+              @case ('expired') { <span class="badge expired">{{ 'Caducado' | uiTranslate }}</span> }
+              @case ('soon') { <span class="badge soon">{{ 'Caduca pronto' | uiTranslate }}</span> }
+            }
+            <span class="stock-amount" [class.muted]="!amount(item)">
+              {{ amount(item) || ((hasQuantities(item) ? 'Agotado' : 'Sin cantidad') | uiTranslate) }}
+            </span>
+            <span class="material-symbols-rounded" aria-hidden="true">{{
+              expanded() === group.type + '/' + item.id ? 'expand_less' : 'expand_more'
+            }}</span>
+          </button>
+          @if (expanded() === group.type + '/' + item.id) {
+            <app-inventory-lots [type]="group.type" [item]="item" />
+          }
+        </div>
+      }
+    } @empty {
+      <p class="empty">
+        {{ (search() ? 'Nada de tu inventario coincide con la búsqueda.' : 'Todavía no has apuntado existencias. Añade arriba tu primera compra.') | uiTranslate }}
+      </p>
+    }
+  </section>
+} @else {
+  <div class="shopping-layout">
+    <section class="panel">
+      <h2>{{ '¿Qué quieres elaborar?' | uiTranslate }}</h2>
+      @for (recipe of recipes(); track recipe.id) {
+        <div class="recipe-choice">
+          <label>
+            <input type="checkbox" [checked]="batches()[recipe.id]" (change)="toggleRecipe(recipe.id, $any($event.target).checked)" />
+            <span><strong>{{ recipe.name }}</strong><small>{{ recipe.batchVolumeL }} L</small></span>
+          </label>
+          @if (batches()[recipe.id]; as count) {
+            <label class="batches"
+              >{{ 'Veces' | uiTranslate }}
+              <input type="number" min="1" step="1" [ngModel]="count" (ngModelChange)="setBatches(recipe.id, $event)" />
+            </label>
+          }
+        </div>
+      } @empty {
+        <p class="empty">{{ 'Aún no tienes recetas.' | uiTranslate }} <a routerLink="/recipes/new">{{ 'Nueva receta' | uiTranslate }}</a></p>
+      }
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <h2>{{ 'Por comprar' | uiTranslate }}</h2>
+        @if (shopping().length) {
+          <button type="button" class="action" (click)="copyShoppingList()">{{ 'Copiar lista' | uiTranslate }}</button>
+        }
+      </div>
+      @for (group of shopping(); track group.label) {
+        <h3>{{ group.label | uiTranslate }}</h3>
+        <ul class="shopping-list">
+          @for (item of group.items; track item.ingredientId + item.unit) {
+            <li>
+              <span class="stock-name"><strong>{{ item.name }}</strong><small>{{ item.brand }}</small></span>
+              <span class="need">
+                <strong>{{ format(item.missing, item) }}</strong>
+                <small>{{ 'necesitas' | uiTranslate }} {{ format(item.amount, item) }} · {{ 'tienes' | uiTranslate }} {{ format(item.available, item) }}</small>
+              </span>
+            </li>
+          }
+        </ul>
+      } @empty {
+        <p class="empty">
+          {{ (chosen() ? 'No te falta nada para lo que has elegido.' : 'Elige una o varias recetas y verás lo que te falta.') | uiTranslate }}
+        </p>
+      }
+      @if (toCheck().length) {
+        <h3>{{ 'Comprueba si te llega' | uiTranslate }}</h3>
+        <p class="hint">{{ 'Los tienes, pero sin una cantidad que se pueda comparar.' | uiTranslate }}</p>
+        <ul class="shopping-list">
+          @for (item of toCheck(); track item.type + item.ingredientId + item.unit) {
+            <li>
+              <span class="stock-name"><strong>{{ item.name }}</strong><small>{{ item.brand }}</small></span>
+              <span class="need"><small>{{ 'necesitas' | uiTranslate }} {{ format(item.amount, item) }}</small></span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
+}

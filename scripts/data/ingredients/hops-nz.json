@@ -1,0 +1,1135 @@
+[
+  {
+    "name": "Nelson Sauvin",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11.5,
+    "alpha_max": 14.5,
+    "beta_min": 6,
+    "beta_max": 6.5,
+    "total_oil_min": 1.2,
+    "total_oil_max": 2.0,
+    "purpose": "dual",
+    "aromas_es": [
+      "limón",
+      "melón cantalupo",
+      "uva blanca",
+      "grosella espinosa",
+      "maracuyá",
+      "dank"
+    ],
+    "description_es": "Uva blanca y vino; el perfil cambia según la fecha de cosecha, de cítrico a tropical y dank.",
+    "product_url": "https://www.hoprevolution.com/nelson-sauvin",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Nelson-Sauvin",
+    "extra_sources": [
+      "https://www.hoprevolution.com/nelson-sauvin"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Nelson Sauvin CGX",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "cryo",
+    "alpha_min": 21,
+    "alpha_max": null,
+    "beta_min": 9.5,
+    "beta_max": null,
+    "total_oil_min": 2.5,
+    "total_oil_max": null,
+    "purpose": "dual",
+    "aromas_es": [
+      "limón",
+      "melón cantalupo",
+      "uva blanca",
+      "grosella espinosa",
+      "maracuyá",
+      "dank"
+    ],
+    "description_es": "Versión concentrada en lupulina (CGX) de Nelson Sauvin.",
+    "product_url": "https://www.hoprevolution.com/nelson-sauvin",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Nelson-Sauvin",
+    "extra_sources": [
+      "https://www.hoprevolution.com/nelson-sauvin"
+    ],
+    "notes": "Cifras CGX publicadas como mínimos ('+')."
+  },
+  {
+    "name": "Motueka",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 6.5,
+    "alpha_max": 9.4,
+    "beta_min": 5.4,
+    "beta_max": 6.1,
+    "total_oil_min": 1.3,
+    "total_oil_max": 2.8,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "limón",
+      "frutas tropicales",
+      "albahaca",
+      "romero"
+    ],
+    "description_es": "Lima y limón frescos tipo mojito, con fruta tropical y toques herbales.",
+    "product_url": "https://www.hoprevolution.com/motueka",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Motueka-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/motueka"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Motueka CGX",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "cryo",
+    "alpha_min": 13,
+    "alpha_max": null,
+    "beta_min": 10.1,
+    "beta_max": null,
+    "total_oil_min": 2.6,
+    "total_oil_max": null,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "limón",
+      "frutas tropicales",
+      "albahaca",
+      "romero"
+    ],
+    "description_es": "Versión concentrada en lupulina (CGX) de Motueka.",
+    "product_url": "https://www.hoprevolution.com/motueka",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Motueka-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/motueka"
+    ],
+    "notes": "Cifras CGX publicadas como mínimos ('+')."
+  },
+  {
+    "name": "Riwaka",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 5.5,
+    "alpha_max": 9.5,
+    "beta_min": 5.2,
+    "beta_max": 5.7,
+    "total_oil_min": 1.0,
+    "total_oil_max": 1.4,
+    "purpose": "aroma",
+    "aromas_es": [
+      "naranja",
+      "lima",
+      "pomelo"
+    ],
+    "description_es": "Cítrico intenso de naranja, lima y pomelo; muy usado en dry hop.",
+    "product_url": "https://www.hoprevolution.com/riwaka",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Riwaka-info-Sheet_web-a3ns.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/riwaka"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Riwaka CGX",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "cryo",
+    "alpha_min": 11,
+    "alpha_max": null,
+    "beta_min": 7.6,
+    "beta_max": null,
+    "total_oil_min": 2.3,
+    "total_oil_max": null,
+    "purpose": "aroma",
+    "aromas_es": [
+      "naranja",
+      "lima",
+      "pomelo"
+    ],
+    "description_es": "Versión concentrada en lupulina (CGX) de Riwaka.",
+    "product_url": "https://www.hoprevolution.com/riwaka",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Riwaka-info-Sheet_web-a3ns.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/riwaka"
+    ],
+    "notes": "Cifras CGX publicadas como mínimos ('+')."
+  },
+  {
+    "name": "Pacific Sunrise",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11.5,
+    "alpha_max": 14.8,
+    "beta_min": 5.9,
+    "beta_max": 6.5,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2.4,
+    "purpose": "dual",
+    "aromas_es": [
+      "naranja",
+      "limón",
+      "melón",
+      "mango",
+      "frutos del bosque",
+      "floral"
+    ],
+    "description_es": "Cítricos, melón y mango con dulzor de mermelada; también sirve para amargar.",
+    "product_url": "https://www.hoprevolution.com/pacific-sunrise",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Pacific-Sunrise-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/pacific-sunrise"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Pacific Sunrise CGX",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "cryo",
+    "alpha_min": 20,
+    "alpha_max": null,
+    "beta_min": 9.0,
+    "beta_max": 10,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "naranja",
+      "limón",
+      "melón",
+      "mango",
+      "frutos del bosque",
+      "floral"
+    ],
+    "description_es": "Versión concentrada en lupulina (CGX) de Pacific Sunrise.",
+    "product_url": "https://www.hoprevolution.com/pacific-sunrise",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Pacific-Sunrise-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/pacific-sunrise"
+    ],
+    "notes": "Cifras CGX publicadas como mínimos ('+'). Beta publicado '9.0-10%+' y aceite '1.5-2+'."
+  },
+  {
+    "name": "Kohatu",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 5,
+    "alpha_max": 9,
+    "beta_min": 5.4,
+    "beta_max": 5.4,
+    "total_oil_min": 1.0,
+    "total_oil_max": 1.0,
+    "purpose": "aroma",
+    "aromas_es": [
+      "melón",
+      "fruta de hueso",
+      "frutas tropicales",
+      "resina"
+    ],
+    "description_es": "Ponche de fruta tropical con fondo resinoso y amargor suave.",
+    "product_url": "https://www.hoprevolution.com/kohatu",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Kohatu-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/kohatu"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Waimea",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 16,
+    "alpha_max": 19,
+    "beta_min": 7.7,
+    "beta_max": 7.7,
+    "total_oil_min": 1.5,
+    "total_oil_max": 1.5,
+    "purpose": "dual",
+    "aromas_es": [
+      "mandarina",
+      "pomelo",
+      "cítricos",
+      "pino"
+    ],
+    "description_es": "Alto en alfa, con mandarina, pomelo y pino resinoso.",
+    "product_url": "https://www.hoprevolution.com/waimea",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Waimea-Info-Sheet-WEB.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/waimea"
+    ],
+    "notes": "La web indica alfa 16.7; se usa el rango 16-19 de la ficha PDF."
+  },
+  {
+    "name": "Moutere",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 17,
+    "alpha_max": 19.5,
+    "beta_min": 7.7,
+    "beta_max": 8.6,
+    "total_oil_min": 1.0,
+    "total_oil_max": 2.3,
+    "purpose": "dual",
+    "aromas_es": [
+      "maracuyá",
+      "pomelo",
+      "pino",
+      "frutas tropicales"
+    ],
+    "description_es": "Alfa muy alto y baja cohumulona: amargor suave, con maracuyá y pomelo.",
+    "product_url": "https://www.hoprevolution.com/moutere",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Moutere-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/moutere"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Rakau",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 8.8,
+    "alpha_max": 10.5,
+    "beta_min": 3.8,
+    "beta_max": 4.0,
+    "total_oil_min": 1.7,
+    "total_oil_max": 2.0,
+    "purpose": "dual",
+    "aromas_es": [
+      "albaricoque",
+      "fruta de hueso"
+    ],
+    "description_es": "Destaca por el albaricoque y la fruta de hueso; amargor suave.",
+    "product_url": "https://www.hoprevolution.com/rakau",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Rakau-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/rakau"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Wai-iti",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 2,
+    "alpha_max": 2.5,
+    "beta_min": 5.4,
+    "beta_max": 5.4,
+    "total_oil_min": 0.75,
+    "total_oil_max": 1.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "melocotón",
+      "albaricoque"
+    ],
+    "description_es": "Variedad de alfa muy bajo con lima, melocotón y albaricoque.",
+    "product_url": "https://www.hoprevolution.com/wai-iti",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Wai-iti-Info-Sheet-_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/wai-iti"
+    ],
+    "notes": ""
+  },
+  {
+    "name": "Turkey's Pick Blend",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 14.5,
+    "alpha_max": 15.5,
+    "beta_min": 8.1,
+    "beta_max": 8.1,
+    "total_oil_min": 1.0,
+    "total_oil_max": 1.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "cítricos",
+      "frutas tropicales",
+      "dank suave"
+    ],
+    "description_es": "Mezcla de Riwaka, Moutere y Motueka pensada para hazy IPA.",
+    "product_url": "https://www.hoprevolution.com/turkeys-pick-blend",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-Turkeys-Pick-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/turkeys-pick-blend"
+    ],
+    "notes": " Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma."
+  },
+  {
+    "name": "HopRev Blend",
+    "brand": "Hop Revolution",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 10,
+    "alpha_max": 12,
+    "beta_min": 6.1,
+    "beta_max": 6.1,
+    "total_oil_min": 2.0,
+    "total_oil_max": 2.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "cítricos",
+      "grosella espinosa",
+      "uva blanca",
+      "frutos del bosque"
+    ],
+    "description_es": "Mezcla de Nelson Sauvin, Motueka, Pacific Sunrise y Riwaka.",
+    "product_url": "https://www.hoprevolution.com/hoprev-blend",
+    "source": "https://www.hoprevolution.com/s/Hop-Revolution-HopRev-Blend-info-Sheet_web.pdf",
+    "extra_sources": [
+      "https://www.hoprevolution.com/hoprev-blend"
+    ],
+    "notes": " Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma."
+  },
+  {
+    "name": "Dr. Rudi",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 10,
+    "alpha_max": 14,
+    "beta_min": 5,
+    "beta_max": 7,
+    "total_oil_min": 1.25,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "pino",
+      "resina",
+      "cítricos"
+    ],
+    "description_es": "Amargor limpio con pino resinoso y cítricos; válido para ales y lagers.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Dr_Rudi_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Dr_Rudi_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Green Bullet",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 12,
+    "alpha_max": 14,
+    "beta_min": 5,
+    "beta_max": 7,
+    "total_oil_min": 1.25,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "especias",
+      "frutas pasas"
+    ],
+    "description_es": "Lúpulo clásico de amargor, especiado y con fruta seca.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Green_Bullet_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Green_Bullet_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Kohatu",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 6,
+    "alpha_max": 7,
+    "beta_min": 4,
+    "beta_max": 5,
+    "total_oil_min": 0.75,
+    "total_oil_max": 1.2,
+    "purpose": "dual",
+    "aromas_es": [
+      "cítricos",
+      "herbal",
+      "fruta"
+    ],
+    "description_es": "Cítrico y herbal, con amargor de buena calidad y final limpio.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Kohatu_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Kohatu_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Motueka",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 5.5,
+    "alpha_max": 10,
+    "beta_min": 4.5,
+    "beta_max": 6.5,
+    "total_oil_min": 0.8,
+    "total_oil_max": 1.4,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "cítricos",
+      "frutas tropicales",
+      "ralladura de limón"
+    ],
+    "description_es": "Aroma cítrico de lima recién exprimida, muy versátil.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Motueka_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Motueka_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Moutere",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 17,
+    "alpha_max": 20,
+    "beta_min": 8,
+    "beta_max": 10,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "pomelo",
+      "maracuyá",
+      "fruta de hueso",
+      "pino"
+    ],
+    "description_es": "Alfa muy alto y baja cohumulona, con pomelo y maracuyá.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Moutere_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Moutere_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": " Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma."
+  },
+  {
+    "name": "Nectaron",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11,
+    "alpha_max": 13,
+    "beta_min": 4.5,
+    "beta_max": 6,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2,
+    "purpose": "aroma",
+    "aromas_es": [
+      "piña",
+      "maracuyá",
+      "melocotón",
+      "pomelo"
+    ],
+    "description_es": "Tropical muy intenso, ideal en adiciones tardías y dry hop.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Nectaron_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Nectaron_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": "La portada de nzhops.co.nz muestra 10-14% de alfa; se usa la ficha."
+  },
+  {
+    "name": "Nelson Sauvin",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 10,
+    "alpha_max": 13,
+    "beta_min": 5,
+    "beta_max": 6.5,
+    "total_oil_min": 1.2,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "uva blanca",
+      "grosella espinosa",
+      "cítricos",
+      "maracuyá"
+    ],
+    "description_es": "Recuerda al Sauvignon Blanc; carácter potente para ales y lagers.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Nelson_Sauvin_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Nelson_Sauvin_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Pacific Gem",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 13,
+    "alpha_max": 16,
+    "beta_min": 7,
+    "beta_max": 9,
+    "total_oil_min": 1.25,
+    "total_oil_max": 2.25,
+    "purpose": "amargor",
+    "aromas_es": [
+      "pimienta negra",
+      "mora",
+      "pino",
+      "cítricos"
+    ],
+    "description_es": "Lúpulo de amargor con pimienta negra y frutos del bosque.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Pacific_Gem_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Pacific_Gem_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Pacific Jade",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 12,
+    "alpha_max": 15,
+    "beta_min": 6,
+    "beta_max": 8,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2.25,
+    "purpose": "dual",
+    "aromas_es": [
+      "cítricos",
+      "especias"
+    ],
+    "description_es": "Amargor suave con cítricos frescos y especias.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/NZ_Pacific_Jade_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/NZ_Pacific_Jade_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Pacifica",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 3,
+    "alpha_max": 6,
+    "beta_min": 5,
+    "beta_max": 7,
+    "total_oil_min": 0.8,
+    "total_oil_max": 1.5,
+    "purpose": "dual",
+    "aromas_es": [
+      "mermelada de naranja",
+      "especias",
+      "frutas pasas"
+    ],
+    "description_es": "Raíz Hallertau, con naranja amarga; indicado para lagers y pale ales.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Pacifica_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Pacifica_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Rakau",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 9,
+    "alpha_max": 12,
+    "beta_min": 3,
+    "beta_max": 6,
+    "total_oil_min": 0.8,
+    "total_oil_max": 2,
+    "purpose": "dual",
+    "aromas_es": [
+      "fruta de hueso",
+      "higo"
+    ],
+    "description_es": "Fruta de hueso e higo, con muy buen amargor.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Rakau_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Rakau_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Riwaka",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 4.5,
+    "alpha_max": 6.5,
+    "beta_min": 4,
+    "beta_max": 5,
+    "total_oil_min": 0.9,
+    "total_oil_max": 1.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "pomelo",
+      "cítricos",
+      "pino",
+      "maracuyá"
+    ],
+    "description_es": "Cítrico muy potente, con pomelo, pino y maracuyá.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Riwaka_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Riwaka_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Southern Cross",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11,
+    "alpha_max": 14,
+    "beta_min": 5,
+    "beta_max": 6,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2.25,
+    "purpose": "dual",
+    "aromas_es": [
+      "limón",
+      "lima",
+      "pino"
+    ],
+    "description_es": "Amargor suave y piel de limón con un punto de pino.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Southern_Cross_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Southern_Cross_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Superdelic",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 9,
+    "alpha_max": 12,
+    "beta_min": 3,
+    "beta_max": 5,
+    "total_oil_min": 1.5,
+    "total_oil_max": 2.2,
+    "purpose": "aroma",
+    "aromas_es": [
+      "frutos del bosque",
+      "cítricos",
+      "caramelo de golosina",
+      "frutas tropicales"
+    ],
+    "description_es": "Variedad reciente con frutos rojos, golosina y fruta tropical.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0002/9006/2342/files/NZ_Hops_Ltd_Superdelic_Hop_Spec_Sheet_2023.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0002/9006/2342/files/NZ_Hops_Ltd_Superdelic_Hop_Spec_Sheet_2023.pdf",
+    "extra_sources": [],
+    "notes": "Ficha de 2023 alojada por un tercero; la web de NZ Hops muestra 9-10.5% de alfa del lote actual. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma."
+  },
+  {
+    "name": "Taiheke",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 6,
+    "alpha_max": 8,
+    "beta_min": 5,
+    "beta_max": 6,
+    "total_oil_min": 0.8,
+    "total_oil_max": 1.3,
+    "purpose": "dual",
+    "aromas_es": [
+      "cítricos",
+      "pomelo",
+      "lima"
+    ],
+    "description_es": "Cascade cultivado en Nueva Zelanda, con pomelo y lima.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Taiheke_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Taiheke_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Wai-iti",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 2.5,
+    "alpha_max": 3.5,
+    "beta_min": 4.5,
+    "beta_max": 6.5,
+    "total_oil_min": 1,
+    "total_oil_max": 1.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "melocotón",
+      "fruta de hueso",
+      "herbal",
+      "cítricos"
+    ],
+    "description_es": "Alfa muy bajo y aceites altos; melocotón y albaricoque en dry hop.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Wai-iti_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Wai-iti_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Waimea",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 15,
+    "alpha_max": 18,
+    "beta_min": 6,
+    "beta_max": 8,
+    "total_oil_min": 1.6,
+    "total_oil_max": 2.3,
+    "purpose": "dual",
+    "aromas_es": [
+      "pino",
+      "cítricos"
+    ],
+    "description_es": "Alfa y aceites altos, con mucho pino y cítricos.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Waimea_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Waimea_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Wakatu",
+    "brand": "NZ Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 6.5,
+    "alpha_max": 8.5,
+    "beta_min": 8,
+    "beta_max": 9,
+    "total_oil_min": 0.5,
+    "total_oil_max": 1,
+    "purpose": "dual",
+    "aromas_es": [
+      "floral",
+      "frutas tropicales",
+      "cítricos"
+    ],
+    "description_es": "Floral, tropical y cítrico; buena estabilidad de aroma.",
+    "product_url": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Wakatu_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "source": "https://cdn.shopify.com/s/files/1/0378/6630/7719/files/Wakatu_NZ_Hops_Ltd_Variety_Sheet.pdf",
+    "extra_sources": [],
+    "notes": ""
+  },
+  {
+    "name": "Nelson Sauvin",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11.1,
+    "alpha_max": 14.2,
+    "beta_min": 5.5,
+    "beta_max": 8.2,
+    "total_oil_min": 1.3,
+    "total_oil_max": 2.2,
+    "purpose": "dual",
+    "aromas_es": [
+      "uva blanca",
+      "grosella espinosa",
+      "maracuyá",
+      "dank"
+    ],
+    "description_es": "Vinoso y afrutado; las cosechas tardías son más tropicales y dank.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/nelson-sauvin/",
+    "source": "https://www.freestylehops.com/hops/nelson-sauvin-bliss-process-t90-hop-pellets-2/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/nelson-sauvin-bliss-process-t90-hop-pellets/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-269/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-271/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-274/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-275/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-276/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-278/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-279/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-281/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-283/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-288/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-290/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-292/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-293/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-295/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-296/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-297/",
+      "https://www.freestylehops.com/hops/nelson-sauvin-t90-hop-pellets-298/",
+      "https://www.freestylehops.com/hop-varieties/nelson-sauvin/"
+    ],
+    "notes": "Rango de 19 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Riwaka",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 6.3,
+    "alpha_max": 7.7,
+    "beta_min": 4.6,
+    "beta_max": 5.6,
+    "total_oil_min": 1.3,
+    "total_oil_max": 1.7,
+    "purpose": "aroma",
+    "aromas_es": [
+      "cítricos exóticos",
+      "papaya",
+      "lichi"
+    ],
+    "description_es": "Cítrico complejo y tropical; conviene dosificar con moderación.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/riwaka/",
+    "source": "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-75/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-77/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-78/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-79/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-80/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-81/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-82/",
+      "https://www.freestylehops.com/hops/riwaka-t90-hop-pellets-83/",
+      "https://www.freestylehops.com/hop-varieties/riwaka/"
+    ],
+    "notes": "Rango de 8 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Motueka",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 7.9,
+    "alpha_max": 10.2,
+    "beta_min": 5.1,
+    "beta_max": 5.9,
+    "total_oil_min": 2.0,
+    "total_oil_max": 2.0,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "limón",
+      "cítricos",
+      "frutas tropicales"
+    ],
+    "description_es": "Lima y limón; según la cosecha, más fresco o más tropical.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/motueka/",
+    "source": "https://www.freestylehops.com/hops/motueka-t90-hop-pellets-279/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/motueka-t90-hop-pellets-285/",
+      "https://www.freestylehops.com/hop-varieties/motueka/"
+    ],
+    "notes": "Rango de 2 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "NZ Cascade",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 7.6,
+    "alpha_max": 10.1,
+    "beta_min": 5.8,
+    "beta_max": 6.3,
+    "total_oil_min": 1.8,
+    "total_oil_max": 2.3,
+    "purpose": "aroma",
+    "aromas_es": [
+      "pomelo",
+      "frutas tropicales",
+      "frutos rojos",
+      "flor de manzano"
+    ],
+    "description_es": "Cascade de cosecha tardía, cítrico y tropical, sin apenas pino.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/nz-cascade/",
+    "source": "https://www.freestylehops.com/hops/nz-cascade-t90-hop-pellets-11/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/nz-cascade-t90-hop-pellets-5/",
+      "https://www.freestylehops.com/hops/nz-cascade-t90-hop-pellets-6/",
+      "https://www.freestylehops.com/hop-varieties/nz-cascade/"
+    ],
+    "notes": "Rango de 3 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Rakau",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 11.8,
+    "alpha_max": 11.8,
+    "beta_min": 4.4,
+    "beta_max": 4.4,
+    "total_oil_min": 1.5,
+    "total_oil_max": 1.6,
+    "purpose": "dual",
+    "aromas_es": [
+      "albaricoque",
+      "fruta de hueso",
+      "dank"
+    ],
+    "description_es": "Fruta de hueso, sobre todo albaricoque, con fondo dank.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/rakau/",
+    "source": "https://www.freestylehops.com/hops/rakau-t90-hop-pellets-57/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/rakau-t90-hop-pellets-58/",
+      "https://www.freestylehops.com/hop-varieties/rakau/"
+    ],
+    "notes": "Rango de 2 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Limequat",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 7.8,
+    "alpha_max": 7.8,
+    "beta_min": 5.4,
+    "beta_max": 5.4,
+    "total_oil_min": 2.1,
+    "total_oil_max": 2.1,
+    "purpose": "aroma",
+    "aromas_es": [
+      "lima",
+      "frutas tropicales",
+      "floral"
+    ],
+    "description_es": "Mezcla propia basada en Motueka, con lima y notas florales.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/limequat/",
+    "source": "https://www.freestylehops.com/hops/limequat-t90-hop-pellets/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hop-varieties/limequat/"
+    ],
+    "notes": "Rango de 1 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Tropical Fusion",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 7.3,
+    "alpha_max": 10.9,
+    "beta_min": 4.9,
+    "beta_max": 7.0,
+    "total_oil_min": 1.7,
+    "total_oil_max": 1.7,
+    "purpose": "aroma",
+    "aromas_es": [
+      "cítricos exóticos",
+      "frutas tropicales"
+    ],
+    "description_es": "Mezcla propia de cítricos exóticos y fruta tropical.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/tropical-fusion/",
+    "source": "https://www.freestylehops.com/hops/tropical-fusion-t90-hop-pellets-2/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/tropical-fusion-t90-hop-pellets-3/",
+      "https://www.freestylehops.com/hops/tropical-fusion-t90-hop-pellets-4/",
+      "https://www.freestylehops.com/hop-varieties/tropical-fusion/"
+    ],
+    "notes": "Rango de 3 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Waimea",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 17.4,
+    "alpha_max": 17.4,
+    "beta_min": 7.2,
+    "beta_max": 7.3,
+    "total_oil_min": 2.4,
+    "total_oil_max": 2.4,
+    "purpose": "dual",
+    "aromas_es": [
+      "pomelo",
+      "naranja",
+      "abeto",
+      "dank suave"
+    ],
+    "description_es": "Pomelo y naranja con notas resinosas y gran intensidad.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/waimea/",
+    "source": "https://www.freestylehops.com/hops/waimea-t90-hop-pellets-47/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hops/waimea-t90-hop-pellets-48/",
+      "https://www.freestylehops.com/hop-varieties/waimea/"
+    ],
+    "notes": "Rango de 2 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Wakatu",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 9.1,
+    "alpha_max": 9.1,
+    "beta_min": 8.7,
+    "beta_max": 8.7,
+    "total_oil_min": 1.3,
+    "total_oil_max": 1.3,
+    "purpose": "dual",
+    "aromas_es": [
+      "ralladura de lima",
+      "jazmín",
+      "frutas tropicales"
+    ],
+    "description_es": "Cosecha media con lima y jazmín.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/wakatu/",
+    "source": "https://www.freestylehops.com/hops/wakatu-t90-hop-pellets-16/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hop-varieties/wakatu/"
+    ],
+    "notes": "Rango de 1 lote(s) a la venta (cosecha 2026), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Kohia Nelson",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 9.3,
+    "alpha_max": 9.3,
+    "beta_min": 5.8,
+    "beta_max": 5.8,
+    "total_oil_min": 1.8,
+    "total_oil_max": 1.8,
+    "purpose": "aroma",
+    "aromas_es": [
+      "maracuyá",
+      "naranja",
+      "guayaba",
+      "pomelo rosa"
+    ],
+    "description_es": "Mezcla con base de Nelson Sauvin, de carácter a maracuyá.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/kohia-nelson/",
+    "source": "https://www.freestylehops.com/hops/kohia-nelson-t90-hop-pellets-6/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hop-varieties/kohia-nelson/"
+    ],
+    "notes": "Rango de 1 lote(s) a la venta (cosecha 2025), no especificación de variedad. Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  },
+  {
+    "name": "Super Sauvin",
+    "brand": "Freestyle Hops",
+    "country_es": "Nueva Zelanda",
+    "format": "pellet",
+    "alpha_min": 7.3,
+    "alpha_max": 7.3,
+    "beta_min": 4.9,
+    "beta_max": 4.9,
+    "total_oil_min": 1.5,
+    "total_oil_max": 1.5,
+    "purpose": "aroma",
+    "aromas_es": [
+      "uva blanca",
+      "maracuyá"
+    ],
+    "description_es": "Pellet de Nelson Sauvin con Phantasm, rico en precursores de tioles.",
+    "product_url": "https://www.freestylehops.com/hop-varieties/super-sauvin/",
+    "source": "https://www.freestylehops.com/hops/super-sauvin-t90-hop-pellets-4/",
+    "extra_sources": [
+      "https://www.freestylehops.com/hop-varieties/super-sauvin/"
+    ],
+    "notes": "Rango de 1 lote(s) a la venta, no especificación de variedad. Contiene Phantasm (no es solo lúpulo). Uso no publicado por la marca: el de la misma variedad en otra marca, o aroma.",
+    "lot_figures": true
+  }
+]

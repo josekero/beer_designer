@@ -8,7 +8,7 @@
 import { HttpClient, HttpEvent } from '@angular/common/http';
 import { Injectable, effect, inject } from '@angular/core';
 import { Observable, forkJoin, map, of, shareReplay, switchMap, tap } from 'rxjs';
-import { Adjunct, AdminRecipe, AdminSummary, AdminUser, AgingIngredient, BjcpStyle, BrewDay, Brewery, BrewingSalt, BrewTimerConfiguration, BrewTimerPreference, CarbonationProfile, CommunityCopyResult, CommunityRecipeDetail, CommunityRecipePage, CommunityView, EquipmentProfile, FermentationProfile, Hop, IngredientCatalogType, IngredientStock, Malt, MashProfile, Recipe, RecipeEngagement, RecipeFolder, RecipeImage, WaterProfile, Yeast } from '../../models/brewing.models';
+import { Adjunct, AdminRecipe, AdminSummary, AdminUser, AgingIngredient, BjcpStyle, BrewDay, Brewery, BrewingSalt, BrewTimerConfiguration, BrewTimerPreference, CarbonationProfile, CommunityCopyResult, CommunityRecipeDetail, CommunityRecipePage, CommunityView, EquipmentProfile, FermentationProfile, Hop, IngredientCatalogType, IngredientStock, InventoryLot, Malt, MashProfile, Recipe, RecipeEngagement, RecipeFolder, RecipeImage, WaterProfile, Yeast } from '../../models/brewing.models';
 import { AuthService } from './auth.service';
 
 const API_BASE_URL = '/api';
@@ -168,6 +168,18 @@ export class ApiRepositoryService {
 
   getIngredientStock():Observable<IngredientStock[]>{return this.http.get<IngredientStock[]>(`${API_BASE_URL}/catalog/stock`);}
   setIngredientStock(type:IngredientCatalogType,id:string,inStock:boolean):Observable<IngredientStock>{return this.http.put<IngredientStock>(`${API_BASE_URL}/catalog/stock/${type}/${id}`,{ingredientType:type,ingredientId:id,inStock});}
+  getInventoryLots(): Observable<InventoryLot[]> {
+    return this.http.get<InventoryLot[]>(`${API_BASE_URL}/inventory/lots`);
+  }
+  createInventoryLot(lot: Omit<InventoryLot, 'id'>): Observable<InventoryLot> {
+    return this.http.post<InventoryLot>(`${API_BASE_URL}/inventory/lots`, lot);
+  }
+  updateInventoryLot(lot: InventoryLot): Observable<InventoryLot> {
+    return this.http.put<InventoryLot>(`${API_BASE_URL}/inventory/lots/${lot.id}`, lot);
+  }
+  deleteInventoryLot(id: string): Observable<void> {
+    return this.http.delete<void>(`${API_BASE_URL}/inventory/lots/${id}`);
+  }
   deleteIngredient(type:IngredientCatalogType,id:string):Observable<void>{return this.http.delete<void>(`${API_BASE_URL}/catalog/${type}/${encodeURIComponent(id)}`).pipe(tap(()=>this.cache.clear()));}
 
   getAdminSummary():Observable<AdminSummary>{return this.http.get<AdminSummary>(`${API_BASE_URL}/admin/summary`);}

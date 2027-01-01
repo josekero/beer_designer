@@ -423,7 +423,7 @@ nav a.active .material-symbols-rounded {
   }
 
   nav {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(5.6rem, 1fr));
   }
 
   nav a {

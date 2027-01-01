@@ -3,6 +3,7 @@ import { FormBuilder } from '@angular/forms';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { signal } from '@angular/core';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiRepositoryService } from '../../../core/services/api-repository.service';
 import { ApplicationSettingsService } from '../../../core/services/application-settings.service';
@@ -239,7 +240,7 @@ describe('RecipeEditor', () => {
         { provide: BrewingCalculatorService, useValue: calculator },
         { provide: ApiRepositoryService, useValue: api },
         { provide: NotificationService, useValue: notifications },
-        { provide: ApplicationSettingsService, useValue: { language: () => 'es' } },
+        { provide: ApplicationSettingsService, useValue: { language: () => 'es', ingredientPickerStockOnly: signal(false) } },
       ],
     });
     editor = TestBed.runInInjectionContext(() => new RecipeEditor());
@@ -255,6 +256,17 @@ describe('RecipeEditor', () => {
     expect(editor.hopPickerItems[0].meta).toContain('12% AA');
     expect(editor.yeastPickerItems[0].meta).toContain('75-82%');
     expect(editor.saltPickerItems[0].label).toBe('Gypsum');
+  });
+
+  it('propone para una fila nueva algo que tienes solo cuando el filtro está activo', () => {
+    const items = [{ id: 'a' }, { id: 'b', inStock: true }];
+    editor.settings.ingredientPickerStockOnly.set(false);
+    expect(editor.defaultId(items)).toBe('a');
+    editor.settings.ingredientPickerStockOnly.set(true);
+    expect(editor.defaultId(items)).toBe('b');
+    expect(editor.defaultId([{ id: 'a' }])).toBe('a');
+    expect(editor.defaultId([])).toBe('');
+    editor.settings.ingredientPickerStockOnly.set(false);
   });
 
   it('gestiona filas, porcentajes, orden y sincronización de lúpulos', () => {

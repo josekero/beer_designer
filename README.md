@@ -5,7 +5,7 @@ Aplicacion para disenar recetas de cerveza artesanal y sidra con referencia BJCP
 ## Stack
 
 - Frontend: Angular 21 con componentes standalone y formularios reactivos.
-- Backend: Java 25 LTS + Spring Boot 3.5 + Spring Data JPA/Hibernate.
+- Backend: Java 25 LTS + Spring Boot 4.1 + Spring Data JPA/Hibernate.
 - Base de datos: PostgreSQL 16.
 - Observabilidad: Prometheus 3.13 + Grafana 13.1.
 - Contenedores: Podman/Docker.
@@ -29,7 +29,7 @@ flowchart LR
         end
 
         subgraph backend["Backend · puerto interno 8080"]
-            api["Java 25 LTS<br/>Spring Boot 3.5 · API REST"]
+            api["Java 25 LTS<br/>Spring Boot 4.1 · API REST"]
             auth["Spring Security<br/>Sesiones + CSRF"]
             services["Servicios de dominio<br/>Aislamiento por propietario"]
             jpa["Spring Data JPA<br/>Hibernate"]
@@ -51,7 +51,7 @@ flowchart LR
             grafana --- grafanaVolume
         end
 
-        nginx -->|"/api y /actuator"| api
+        nginx -->|"/api y /actuator/health"| api
         nginx -->|"/grafana · solo ADMIN"| grafana
         jpa -->|"JDBC"| postgres
         flyway -->|"Esquema y datos"| postgres
@@ -73,7 +73,7 @@ flowchart LR
     class postgres,dbVolume,imageVolume,prometheusVolume,grafanaVolume dataNode
 ```
 
-El navegador solo accede al frontend. Las llamadas relativas a `/api` pasan por Nginx, que las reenvía al backend dentro de la red de contenedores. La ruta `/grafana` pasa primero por la autorización administrativa de Spring Security. Prometheus recoge las métricas de Spring Boot cada 15 segundos y Grafana actualiza el dashboard cada 10 segundos. PostgreSQL, imágenes, métricas y configuración de Grafana se conservan en volúmenes independientes.
+El navegador solo accede al frontend. Las llamadas relativas a `/api` pasan por Nginx, que las reenvía al backend dentro de la red de contenedores. De Actuator, Nginx solo publica `/actuator/health`; las métricas las lee Prometheus por la red interna. La ruta `/grafana` pasa primero por la autorización administrativa de Spring Security. Prometheus recoge las métricas de Spring Boot cada 15 segundos y Grafana actualiza el dashboard cada 10 segundos. PostgreSQL, imágenes, métricas y configuración de Grafana se conservan en volúmenes independientes.
 
 ### Pipeline CI/CD
 
@@ -149,6 +149,7 @@ Los dos análisis se ejecutan de forma independiente. En pull requests se valida
 - Dashboard de observabilidad con tráfico HTTP, latencia, errores, JVM y conexiones PostgreSQL.
 - Cuentas de usuario, login/logout, avatar propio o de galería y cambio de contraseña.
 - Recetas, elaboraciones, breweries, perfiles y stock aislados por usuario.
+- Inventario por cantidades, lotes y caducidad, lista de la compra por receta y descuento automático al elaborar. Es opcional: se puede diseñar y elaborar sin existencias.
 - Catálogo base compartido y catálogo personal de ingredientes claramente identificado.
 - Panel de administración con usuarios, roles, estado, actividad y conteos de contenido.
 - Community con novedades, recetas públicas, autores y plantillas oficiales copiables al recetario personal.
@@ -163,7 +164,9 @@ Email: admin@beerdesigner.local
 Contraseña local inicial: BeerDesigner-Admin-2026!
 ```
 
-La cuenta obliga a cambiar la contraseña. En cualquier despliegue que no sea exclusivamente local define
+La cuenta obliga a cambiar la contraseña: hasta entonces la API solo admite las rutas de `/api/auth`. Tras 5 intentos
+fallidos de acceso a una cuenta desde una misma dirección (o 50 a cualquier cuenta), el login responde `429` durante
+15 minutos. En cualquier despliegue que no sea exclusivamente local define
 `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_NAME` antes del primer arranque. Las sesiones usan una cookie
 `HttpOnly`, token CSRF separado, caducidad configurable y contraseñas BCrypt. Para servir exclusivamente por
 HTTPS establece `AUTH_SECURE_COOKIE=true`.
@@ -176,6 +179,26 @@ Community conserva la receta original bajo el control de su autor. Al copiar una
 oficial se crea una receta nueva e independiente en la cuenta del usuario. El panel administrativo permite
 publicar baselines y revisar usuarios, última actividad, recetas, elaboraciones e ingredientes. Grafana también
 queda reservado exclusivamente a cuentas con rol `ADMIN`, tanto en la interfaz como en el proxy inverso.
+
+## Copias de seguridad
+
+El servicio `backup` de los dos compose guarda la base de datos y las imágenes subidas en un único archivo
+`beer-designer-FECHA-HORA.tar.gz`, dentro de `backups/`. Hace una copia cada 24 horas; si el equipo estaba apagado o
+dormido, la hace al volver. Cada copia se vuelve a leer entera antes de darla por buena. Se conservan las 14 últimas y,
+de las anteriores, la última de cada mes durante 12 meses.
+
+```bash
+podman logs beer-designer-backup                           # qué ha hecho
+podman exec beer-designer-backup sh /opt/backup.sh now     # copia ahora mismo
+scripts/restore-backup.sh                                  # lista las copias
+scripts/restore-backup.sh beer-designer-FECHA-HORA.tar.gz  # restaura una
+```
+
+Restaurar sustituye todos los datos actuales; antes pide confirmación y guarda una copia de ellos.
+
+Las copias contienen datos personales y no se suben a Git. Por defecto están en el mismo disco que la aplicación: para
+protegerse de una avería, cambia la carpeta en `.env` con `BACKUP_DIR=/ruta/a/otra/carpeta` o copia `backups/` a otro
+sitio. También se pueden ajustar `BACKUP_EVERY_HOURS`, `BACKUP_KEEP` y `BACKUP_KEEP_MONTHS`.
 
 ## Desarrollo frontend
 
@@ -262,6 +285,8 @@ Frontend: http://localhost:8081
 Backend:  http://localhost:8082
 Postgres: localhost:5432
 ```
+
+Backend y Postgres solo escuchan en `127.0.0.1`; desde otros equipos de la red solo se accede al frontend.
 
 ## Despliegue QNAP / GHCR
 

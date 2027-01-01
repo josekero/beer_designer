@@ -57,3 +57,6 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Backups hold personal data
+/backups

@@ -1,0 +1,132 @@
+// The width left for the form depends on the sidebar and the summary, not only on the viewport.
+// Each table drops its headers and wraps its rows as soon as its columns no longer fit.
+@mixin wrapped-rows($table, $icon: true) {
+  .#{$table}-columns {
+    display: none;
+  }
+  .#{$table}-line {
+    grid-template-columns: if($icon, 44px, null) repeat(6, minmax(0, 1fr));
+    margin-top: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+  }
+  .#{$table}-line .row-label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+  }
+  .#{$table}-line label {
+    gap: 0.35rem;
+  }
+  .#{$table}-line > button {
+    padding: 0 0.3rem;
+  }
+  .#{$table}-line > .type-icon {
+    grid-row: 1 / span 3;
+    align-self: start;
+    margin-top: 1.3rem;
+  }
+}
+
+@media (min-width: 761px) {
+  @container editor-form (max-width: 1010px) {
+    @include wrapped-rows('hops');
+    @include wrapped-rows('yeast');
+    @include wrapped-rows('maturation');
+
+    .hops-line > :nth-child(2),
+    .yeast-line > :nth-child(2) {
+      grid-column: span 6;
+    }
+    .maturation-line > :nth-child(2),
+    .hops-line > :nth-child(9) {
+      grid-column: span 4;
+    }
+    .hops-line > :nth-child(7),
+    .yeast-line > :nth-child(3),
+    .maturation-line > :nth-child(3),
+    .maturation-line > :nth-child(4) {
+      grid-column: span 2;
+    }
+    .yeast-line > :nth-child(8),
+    .maturation-line > :nth-child(9) {
+      grid-column: span 5;
+    }
+  }
+
+  @container editor-form (max-width: 830px) {
+    @include wrapped-rows('fermentation', false);
+
+    // Four buttons do not fit beside this title.
+    [formArrayName='fermentationSteps'] .fieldset-buttons {
+      margin-top: 0.5rem;
+    }
+
+    .fermentation-line > :nth-child(1) {
+      grid-column: span 3;
+    }
+    .fermentation-line > :nth-child(5) {
+      grid-column: span 5;
+    }
+  }
+
+  @container editor-form (max-width: 720px) {
+    @include wrapped-rows('malt');
+
+    .malt-line > :nth-child(2) {
+      grid-column: span 4;
+    }
+    .malt-line > :nth-child(5) {
+      grid-column: span 5;
+    }
+    .compact {
+      grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr) 78px;
+    }
+    .mash-step-line {
+      grid-template-columns: minmax(0, 1fr) 80px 80px 78px;
+    }
+    .water-treatment {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+}
+
+// In a narrow form, on phones too, the buttons go below the section title instead of beside it.
+@container editor-form (max-width: 590px) {
+  .fieldset-buttons {
+    margin-top: 0.5rem;
+  }
+}
+
+.stock-only {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+.stock-only input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #135e4b;
+}
+.stock-only span {
+  display: grid;
+}
+.stock-only strong {
+  color: var(--ink);
+}
+.shopping-link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  color: #135e4b;
+  font-weight: 800;
+}

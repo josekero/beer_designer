@@ -33,6 +33,8 @@ import {
 } from '../../../shared/components/ingredient-picker/ingredient-picker';
 import { UiTranslatePipe } from '../../../shared/pipes/ui-translate.pipe';
 import { ApplicationSettingsService } from '../../../core/services/application-settings.service';
+import { StockCheck } from '../../../shared/components/stock-check/stock-check';
+import { checkStock, recipeDemands, stockLabel } from '../../../shared/inventory';
 import { HopIcon } from '../../../shared/components/hop-icon/hop-icon';
 
 @Component({
@@ -46,9 +48,10 @@ import { HopIcon } from '../../../shared/components/hop-icon/hop-icon';
     IngredientPicker,
     UiTranslatePipe,
     HopIcon,
+    StockCheck,
   ],
   templateUrl: './recipe-editor.html',
-  styleUrl: './recipe-editor.scss',
+  styleUrls: ['./recipe-editor.scss', './recipe-editor-rows.scss'],
 })
 export class RecipeEditor implements OnInit {
   readonly glassware = BEER_GLASSWARE;
@@ -199,6 +202,7 @@ export class RecipeEditor implements OnInit {
         water: catalog.waterProfiles.find((item) => item.id === recipe.waterProfileId),
         metrics,
         srmVisual,
+        requirements: checkStock(recipeDemands(recipe), catalog),
         comparison: style ? this.calculator.compareToStyle(metrics, style) : [],
         glass: this.glassware.find((item) => item.id === recipe.glasswareId) ?? this.glassware[0],
       };
@@ -259,13 +263,15 @@ export class RecipeEditor implements OnInit {
         meta: `${x.type}${x.brand ? ' · ' + x.brand : ''}`,
         search: x.brand,
         inStock: x.inStock,
+        stock: stockLabel(x.lots),
       }));
       this.hopPickerItems = catalog.hops.map((x) => ({
         id: x.id,
         label: x.name,
-        meta: `${x.format} · ${x.alphaAcids}% AA · ${x.country}`,
-        search: `${x.brand ?? ''} ${x.aromas.join(' ')}`,
+        meta: `${x.brand ? x.brand + ' · ' : ''}${x.format} · ${x.alphaAcids}% AA · ${x.country}`,
+        search: x.aromas.join(' '),
         inStock: x.inStock,
+        stock: stockLabel(x.lots),
       }));
       this.adjunctPickerItems = catalog.adjuncts.map((x) => ({
         id: x.id,
@@ -273,13 +279,15 @@ export class RecipeEditor implements OnInit {
         meta: `${x.format}${x.brand ? ' · ' + x.brand : ''} · ${x.category}`,
         search: x.description,
         inStock: x.inStock,
+        stock: stockLabel(x.lots),
       }));
       this.yeastPickerItems = catalog.yeasts.map((x) => ({
         id: x.id,
         label: x.name,
-        meta: `${x.type} · ${x.attenuationMin}-${x.attenuationMax}% · ${x.temperatureMin}-${x.temperatureMax}°C`,
-        search: `${x.brand ?? ''} ${x.laboratory ?? ''} ${x.sensoryProfile}`,
+        meta: `${x.brand ? x.brand + ' · ' : ''}${x.type} · ${x.attenuationMin}-${x.attenuationMax}% · ${x.temperatureMin}-${x.temperatureMax}°C`,
+        search: `${x.laboratory ?? ''} ${x.sensoryProfile}`,
         inStock: x.inStock,
+        stock: stockLabel(x.lots),
       }));
       this.saltPickerItems = catalog.salts.map((x) => ({
         id: x.id,
@@ -287,6 +295,7 @@ export class RecipeEditor implements OnInit {
         meta: `${x.formula} · ${x.category}`,
         search: x.description,
         inStock: x.inStock,
+        stock: stockLabel(x.lots),
       }));
     });
     this.route.paramMap
@@ -305,6 +314,14 @@ export class RecipeEditor implements OnInit {
           this.form.controls.id.setValue(`recipe-${Date.now()}`);
         }
       });
+  }
+
+  /** Ingredient of a new row: the first one that the lists would offer with the current filter. */
+  defaultId(items: { id: string; inStock?: boolean }[]): string {
+    const owned = this.settings.ingredientPickerStockOnly()
+      ? items.find((item) => item.inStock)
+      : undefined;
+    return (owned ?? items[0])?.id ?? '';
   }
 
   addMalt(defaultMaltId: string): void {

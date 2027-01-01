@@ -29,6 +29,12 @@ export const routes: Routes = [
   { path: 'recipes/new', component: RecipeEditor, canActivate:[authGuard], title: 'Nueva receta' },
   { path: 'brew-days', component: BrewDayPlanner, canActivate:[authGuard], title: 'Día de elaboración' },
   { path: 'ingredients', component: IngredientManager, canActivate:[authGuard], title: 'Ingredientes' },
+  {
+    path: 'inventory',
+    loadComponent: () => import('./features/inventory/inventory-page').then((module) => module.InventoryPage),
+    canActivate: [authGuard],
+    title: 'Inventario',
+  },
   { path: 'styles', component: StyleBrowser, canActivate:[authGuard], title: 'Estilos BJCP' },
   { path: 'profiles', component: ProfileManager, canActivate:[authGuard], title: 'Perfiles cerveceros' },
   { path: 'account', component: AccountProfile, canActivate:[authGuard], title:'Mi cuenta' },

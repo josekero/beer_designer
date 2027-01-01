@@ -98,6 +98,9 @@ public class AuthService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La contraseña actual no es correcta");
     }
     validatePassword(request.newPassword());
+    if (passwords.matches(request.newPassword(), currentHash)) {
+      throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La nueva contraseña debe ser distinta de la actual");
+    }
     jdbc.update("UPDATE app_users SET password_hash=?,password_change_required=false,updated_at=now() WHERE id=?",
         passwords.encode(request.newPassword()), id);
     jdbc.update("UPDATE user_sessions SET revoked_at=now() WHERE user_id=?", id);

@@ -11,6 +11,7 @@ public class ApiExceptionHandler {
   @ExceptionHandler(ResponseStatusException.class)
   public ResponseEntity<Map<String, String>> responseStatus(ResponseStatusException exception) {
     String message = exception.getReason() == null ? "No se pudo completar la operación" : exception.getReason();
-    return ResponseEntity.status(exception.getStatusCode()).body(Map.of("message", message));
+    return ResponseEntity.status(exception.getStatusCode()).headers(exception.getHeaders())
+        .body(Map.of("message", message));
   }
 }

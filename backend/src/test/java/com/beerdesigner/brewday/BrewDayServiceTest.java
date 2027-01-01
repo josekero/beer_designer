@@ -10,6 +10,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.beerdesigner.brewday.BrewDayDtos.*;
+import com.beerdesigner.inventory.InventoryDemand;
+import com.beerdesigner.inventory.InventoryService;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.Time;
@@ -25,7 +27,8 @@ import org.springframework.jdbc.core.RowMapper;
 
 class BrewDayServiceTest {
   private final JdbcTemplate jdbc = mock(JdbcTemplate.class);
-  private final BrewDayService service = new BrewDayService(jdbc);
+  private final InventoryService inventory = mock(InventoryService.class);
+  private final BrewDayService service = new BrewDayService(jdbc, inventory);
 
   @BeforeEach void authenticate() {
     com.beerdesigner.TestSecurity.asAdmin();
@@ -43,6 +46,7 @@ class BrewDayServiceTest {
 
     assertThat(saved).isSameAs(sheet);
     verify(jdbc, times(13)).update(anyString(), any(Object[].class));
+    verify(inventory).syncBrewDay("brew-route-id", List.of());
   }
 
   @Test
@@ -83,19 +87,52 @@ class BrewDayServiceTest {
         com.beerdesigner.TestSecurity.USER_ID);
   }
 
-  private BrewDayDto sheet() {
+  @Test
+  void usesStockOnlyWhileTheBrewDayIsRunningOrFinished() {
+    assertThat(BrewDayService.inventoryDemands(sheet("planificada", ""))).isEmpty();
+    assertThat(BrewDayService.inventoryDemands(sheet("cancelada", ""))).isEmpty();
+
+    for (String status : List.of("en curso", "terminada")) {
+      assertThat(BrewDayService.inventoryDemands(sheet(status, "")).stream().filter(java.util.Objects::nonNull))
+          .containsExactlyInAnyOrder(
+              InventoryDemand.of("malts", "pale", BigDecimal.ONE, "kg"),
+              InventoryDemand.of("hops", "citra", BigDecimal.ONE, "g"),
+              InventoryDemand.of("yeasts", "london", BigDecimal.ONE, "paquetes"),
+              InventoryDemand.of("salts", "gypsum", BigDecimal.ONE, "g"),
+              InventoryDemand.of("hops", "citra", decimal("50"), "g"));
+    }
+  }
+
+  @Test
+  void doesNotUseTheStockOfASubstitutedIngredientOrACancelledTask() {
+    assertThat(BrewDayService.inventoryDemands(sheet("terminada", "Otra malta")).stream()
+        .filter(java.util.Objects::nonNull).map(demand -> demand.key().ingredientId()))
+        .doesNotContain("pale");
+    BrewDayTaskDto cancelled = new BrewDayTaskDto(LocalDate.parse("2026-07-16"), LocalTime.of(10, 0), "dry hop",
+        "Dry hop", "cancelada", "", "hops", "mosaic", decimal("50"), "g");
+    BrewDayDto day = sheet("terminada", "");
+    BrewDayDto withCancelled = new BrewDayDto(day.id(), day.recipeId(), day.recipeName(), day.title(), day.batchNumber(),
+        day.brewDate(), day.startTime(), day.endTime(), day.status(), day.brewer(), null, null, null, null, null, null,
+        null, null, null, null, null, null, null, null, null, null, null, null, null, "", "",
+        List.of(), List.of(), null, List.of(), List.of(), List.of(cancelled), null, null);
+    assertThat(BrewDayService.inventoryDemands(withCancelled)).isEmpty();
+  }
+
+  private BrewDayDto sheet() { return sheet("", ""); }
+
+  private BrewDayDto sheet(String status, String maltSubstitute) {
     BigDecimal one = BigDecimal.ONE;
     return new BrewDayDto(
         "body-id", "recipe-1", "NEIPA", "Brew NEIPA", "L-001", LocalDate.parse("2026-07-13"),
-        LocalTime.of(9, 0), LocalTime.of(15, 0), "", "", null, null, null, null, one, one, one, one, one, one, one,
+        LocalTime.of(9, 0), LocalTime.of(15, 0), status, "", null, null, null, null, one, one, one, one, one, one, one,
         new BigDecimal("5.2"), new BigDecimal("5.5"), one, one, one, one, one, one, "", "",
-        List.of(new BrewDayMaltDto("Pale", one, one, "", "", decimal("100"), "LOT-M")),
-        List.of(new BrewDayHopDto("Citra", one, one, 20, 20, decimal("80"), decimal("80"), "whirlpool", "", "", "LOT-H")),
-        List.of(new BrewDayYeastDto("London", one, one, "", "", decimal("19"), "")),
-        List.of(new BrewDayAdditionDto("Servomyces", "", one, one, "boil", 10, 10, decimal("100"), "", "", "")),
+        List.of(new BrewDayMaltDto("Pale", one, one, maltSubstitute, "", decimal("100"), "LOT-M", "pale")),
+        List.of(new BrewDayHopDto("Citra", one, one, 20, 20, decimal("80"), decimal("80"), "whirlpool", "", "", "LOT-H", "citra")),
+        List.of(new BrewDayYeastDto("London", one, one, "paquetes", "", decimal("19"), "", "london")),
+        List.of(new BrewDayAdditionDto("Gypsum", "", one, one, "agua", 10, 10, decimal("100"), "", "", "", "salts", "gypsum")),
         List.of(new BrewDayEventDto(LocalTime.of(10, 0), "", "", "", "")),
-        List.of(new BrewDayTaskDto(LocalDate.parse("2026-07-16"), LocalTime.of(10, 0), "", "Dry hop", "", "")),
-        null);
+        List.of(new BrewDayTaskDto(LocalDate.parse("2026-07-16"), LocalTime.of(10, 0), "", "Dry hop", "", "", "hops", "citra", decimal("50"), "g")),
+        null, null);
   }
 
   private ResultSet resultSet() throws Exception {

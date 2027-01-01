@@ -29,7 +29,7 @@ describe('BrewDayPlanner', () => {
     yeastId: 'verdant',
     yeasts: [{ yeastId: 'verdant', format: 'seca', amount: 11, unit: 'g', pitchTempC: 19, starterVolumeL: 0, notes: 'Directa' }],
     waterProfileId: 'neipa',
-    waterAdditions: [],
+    waterAdditions: [{ saltId: 'gypsum', name: 'Gypsum', amountG: 4 }],
     mashSteps: [],
     boilSteps: [],
     processAdditions: [{ name: 'Irish Moss', brand: '', amountG: 2, stage: 'hervido', timeMin: 10, temperatureC: 100, dayLabel: '', notes: 'Clarificante' }],
@@ -51,6 +51,7 @@ describe('BrewDayPlanner', () => {
   };
   let notifications: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let detectChanges: ReturnType<typeof vi.fn>;
+  const refreshInventory = vi.fn();
 
   beforeEach(() => {
     api = {
@@ -70,11 +71,13 @@ describe('BrewDayPlanner', () => {
         {
           provide: CatalogService,
           useValue: {
+            refreshInventory,
             catalog$: of({
-              malts: [{ id: 'pale', name: 'Pale Ale', potential: 1.037, colorSrm: 3 }],
-              hops: [{ id: 'citra', name: 'Citra' }, { id: 'mosaic', name: 'Mosaic' }],
+              malts: [{ id: 'pale', name: 'Pale Ale', potential: 1.037, colorSrm: 3 }, { id: 'oats', name: 'Oats' }],
+              hops: [{ id: 'citra', name: 'Citra' }, { id: 'mosaic', name: 'Mosaic' }, { id: 'nelson-a', name: 'Nelson' }, { id: 'nelson-b', name: 'Nelson' }],
               yeasts: [{ id: 'verdant', name: 'Verdant' }],
               adjuncts: [{ id: 'servo', name: 'Servomyces' }, { id: 'cacao', name: 'Cacao' }],
+              salts: [{ id: 'gypsum', name: 'Yeso' }],
               equipmentProfiles: []
             })
           }
@@ -95,7 +98,7 @@ describe('BrewDayPlanner', () => {
     expect(planner.hopRows.at(0).value).toMatchObject({ ingredientName: 'Citra', plannedTemperatureC: 100 });
     expect(planner.hopRows.length).toBe(1);
     expect(planner.yeastRows.at(0).value).toMatchObject({ ingredientName: 'Verdant', pitchTempC: 19 });
-    expect(planner.additionRows.length).toBe(2);
+    expect(planner.additionRows.length).toBe(3);
     expect(planner.taskRows.at(0).value.title).toBe('Añadir Cacao');
     expect(planner.eventRows.length).toBe(4);
     expect(api.getBrewDays).toHaveBeenCalledOnce();
@@ -153,6 +156,59 @@ describe('BrewDayPlanner', () => {
     expect(notifications.error).toHaveBeenCalledWith('No se pudo guardar la elaboración.');
   });
 
+  it('enlaza la hoja con el catálogo para poder descontar el inventario', () => {
+    planner.ngOnInit();
+    planner.save();
+    const saved = api.saveBrewDay.mock.lastCall?.[0] as BrewDay;
+
+    expect(saved.malts[0].ingredientId).toBe('pale');
+    expect(saved.malts[0]).not.toHaveProperty('linkedName');
+    expect(saved.hops[0].ingredientId).toBe('citra');
+    expect(saved.yeasts[0].ingredientId).toBe('verdant');
+    expect(saved.additions.map(item => [item.ingredientType, item.ingredientId])).toEqual([
+      ['adjuncts', 'servo'], ['salts', 'gypsum'], ['adjuncts', ''],
+    ]);
+    expect(saved.tasks[0]).toMatchObject({ ingredientType: 'adjuncts', ingredientId: 'cacao', amount: 200, unit: 'g' });
+    expect(planner.unlinkedNames).toEqual(['Irish Moss']);
+    expect(planner.requirements.map(item => item.ingredientId)).toEqual(['pale', 'citra', 'verdant', 'servo', 'gypsum', 'cacao']);
+    expect(refreshInventory).toHaveBeenCalled();
+  });
+
+  it('vuelve a enlazar las filas cuyo nombre se cambia a mano', () => {
+    planner.ngOnInit();
+    planner.maltRows.at(0).patchValue({ ingredientName: 'Oats' });
+    planner.hopRows.at(0).patchValue({ ingredientName: 'Nelson' });
+    planner.addAddition();
+    planner.additionRows.at(3).patchValue({ ingredientName: 'Yeso', actualAmountG: 2 });
+    planner.save();
+    let saved = api.saveBrewDay.mock.lastCall?.[0] as BrewDay;
+
+    expect(saved.malts[0].ingredientId).toBe('oats');
+    expect(saved.hops[0].ingredientId).toBe('');
+    expect(saved.additions[3]).toMatchObject({ ingredientType: 'salts', ingredientId: 'gypsum' });
+
+    planner.hops = planner.hops.map(hop => ({ ...hop, inStock: hop.id === 'nelson-b' }));
+    planner.hopRows.at(0).patchValue({ linkedName: '' });
+    planner.save();
+    saved = api.saveBrewDay.mock.lastCall?.[0] as BrewDay;
+    expect(saved.hops[0].ingredientId).toBe('nelson-b');
+  });
+
+  it('no enlaza sola una hoja antigua y explica lo que el inventario no pudo dar', () => {
+    planner.ngOnInit();
+    const old = { ...planner.form.getRawValue(), malts: [{ ingredientName: 'Pale Ale', actualAmountKg: 4, substituteName: '', notes: '' }], inventory: [
+      { ingredientType: 'malts', ingredientId: 'pale', unit: 'g', requested: 4000, deducted: 1000 },
+      { ingredientType: 'hops', ingredientId: 'citra', unit: 'g', requested: 30, deducted: 0 },
+      { ingredientType: 'yeasts', ingredientId: 'verdant', unit: 'g', requested: 11.5, deducted: 11.5 },
+    ] } as unknown as BrewDay;
+    planner.selectBrewDay(old);
+
+    expect(planner.inventoryGaps).toEqual(['Pale Ale: 1 kg de 4 kg', 'Citra: no estaba en el inventario con cantidad']);
+    expect(planner.unlinkedNames).toContain('Pale Ale');
+    planner.createNew();
+    expect(planner.inventoryUsage).toEqual([]);
+  });
+
   it('borra únicamente hojas persistidas tras confirmación y soporta fallo del backend', () => {
     planner.recipeList = [recipe];
     planner.createNew('2026-07-13');
@@ -170,6 +226,26 @@ describe('BrewDayPlanner', () => {
     api.deleteBrewDay.mockReturnValueOnce(throwError(() => new Error('backend')));
     planner.deleteBrewDay();
     expect(notifications.error).toHaveBeenCalledWith('No se pudo eliminar la elaboración.');
+  });
+
+  it('guarda lo que se escribe en las filas después de haber guardado la hoja', () => {
+    const fixture = TestBed.createComponent(BrewDayPlanner);
+    fixture.detectChanges();
+    fixture.componentInstance.save();
+    fixture.detectChanges();
+
+    const type = (selector: string, value: string) => {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector(selector);
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    type('#malt-actual-0', '5');
+    type('#hop-actual-0', '45');
+    fixture.componentInstance.save();
+
+    const saved = api.saveBrewDay.mock.lastCall?.[0] as BrewDay;
+    expect(saved.malts[0].actualAmountKg).toBe(5);
+    expect(saved.hops[0].actualAmountG).toBe(45);
   });
 
   it('abre el diálogo de impresión del navegador para la hoja de producción', () => {

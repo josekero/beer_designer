@@ -35,6 +35,18 @@ describe('IngredientPicker', () => {
   it('limita el desplegable a cuarenta resultados', () => {
     picker.items = Array.from({ length: 45 }, (_, index) => ({ id: `${index}`, label: `Malta ${index}` }));
     expect(picker.filtered).toHaveLength(40);
+    expect(picker.hiddenCount).toBe(5);
+    picker.input('44');
+    expect(picker.hiddenCount).toBe(0);
+  });
+
+  it('encuentra por marca y nombre en cualquier orden', () => {
+    picker.items = [
+      { id: 'a', label: 'Pilsner Malt', meta: 'base · Weyermann' },
+      { id: 'b', label: 'Pilsner Malt', meta: 'base · Crisp' },
+    ];
+    picker.input('weyermann  pils');
+    expect(picker.filtered.map((item) => item.id)).toEqual(['a']);
   });
 
   it('filtra por stock sin ocultar el ingrediente ya seleccionado', () => {
@@ -48,6 +60,12 @@ describe('IngredientPicker', () => {
 
     picker.writeValue('mosaic');
     expect(picker.filtered.map(item => item.id)).toEqual(['citra', 'mosaic']);
+
+    picker.showAll = true;
+    expect(picker.filtered).toHaveLength(3);
+    expect(picker.canShowAll).toBe(false);
+    picker.focus();
+    expect(picker.canShowAll).toBe(true);
   });
 
   it('notifica selección, cambio y pérdida de foco', () => {

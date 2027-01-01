@@ -105,6 +105,7 @@ h1 {
 .form-stack {
   display: grid;
   gap: 1rem;
+  container: editor-form / inline-size;
 }
 
 fieldset,
@@ -772,7 +773,7 @@ button[type='button'] {
   font-weight: 700;
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1240px) {
   .layout {
     grid-template-columns: 1fr;
   }

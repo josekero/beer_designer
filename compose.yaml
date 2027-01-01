@@ -19,12 +19,11 @@ services:
     environment:
       POSTGRES_DB: beerdb
       POSTGRES_USER: beeruser
-      POSTGRES_PASSWORD: beerpass
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U beeruser -d beerdb"]
       interval: 5s
@@ -41,7 +40,7 @@ services:
       SERVER_PORT: 8080
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/beerdb
       SPRING_DATASOURCE_USERNAME: beeruser
-      SPRING_DATASOURCE_PASSWORD: beerpass
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-beerpass}
       SPRING_DATASOURCE_INITIALIZATION_FAIL_TIMEOUT: 120000
       RECIPE_IMAGE_STORAGE_PATH: /data/recipe-images
       AUTH_SESSION_HOURS: ${AUTH_SESSION_HOURS:-168}
@@ -50,7 +49,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-BeerDesigner-Admin-2026!}
       ADMIN_NAME: ${ADMIN_NAME:-Beer Designer Admin}
     ports:
-      - "8082:8080"
+      - "127.0.0.1:8082:8080"
     volumes:
       - recipe_images:/data/recipe-images
     depends_on:
@@ -62,6 +61,35 @@ services:
       timeout: 5s
       retries: 12
       start_period: 30s
+
+  backup:
+    image: docker.io/library/postgres:16-alpine
+    container_name: beer-designer-backup
+    restart: unless-stopped
+    entrypoint: ["sh", "/opt/backup.sh"]
+    command: ["run"]
+    environment:
+      TZ: ${TZ:-Europe/Madrid}
+      PGHOST: postgres
+      PGDATABASE: beerdb
+      PGUSER: beeruser
+      PGPASSWORD: ${POSTGRES_PASSWORD:-beerpass}
+      BACKUP_EVERY_HOURS: ${BACKUP_EVERY_HOURS:-24}
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      BACKUP_KEEP_MONTHS: ${BACKUP_KEEP_MONTHS:-12}
+    volumes:
+      - ./docker/backup/backup.sh:/opt/backup.sh:ro
+      - ${BACKUP_DIR:-./backups}:/backups
+      - recipe_images:/data/recipe-images
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -maxdepth 1 -name 'beer-designer-*.tar.gz' -mmin -$$((BACKUP_EVERY_HOURS * 60 + 120)) | grep -q ."]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 1m
 
   prometheus:
     image: docker.io/prom/prometheus:v3.13.0
